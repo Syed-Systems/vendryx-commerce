@@ -70,7 +70,7 @@ where
             -> std::pin::Pin<Box<dyn Future<Output = Result<T, Error>> + Send + 'c>>
         + Send,
 {
-    conn.transaction::<T, TxError, _>(|c| Box::pin(async { f(c).await.map_err(TxError::Domain) }))
+    conn.transaction::<T, TxError, _>(async move |c| f(c).await.map_err(TxError::Domain))
         .await
         .map_err(TxError::into_error)
 }
@@ -176,7 +176,7 @@ where
         let result = conn
             .build_transaction()
             .serializable()
-            .run(|c| Box::pin(async { f(c).await.map_err(TxError::Domain) }))
+            .run(async |c| f(c).await.map_err(TxError::Domain))
             .await;
 
         match result {
