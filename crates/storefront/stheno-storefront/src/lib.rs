@@ -5,6 +5,8 @@ pub mod schema;
 pub mod assets;
 #[cfg(feature = "renderer")]
 pub mod themes;
+#[cfg(feature = "renderer")]
+pub mod tokens;
 
 use axum::{
     http::StatusCode,
