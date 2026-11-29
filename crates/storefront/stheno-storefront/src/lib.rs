@@ -4,6 +4,10 @@ pub mod schema;
 #[cfg(feature = "renderer")]
 pub mod assets;
 #[cfg(feature = "renderer")]
+pub mod filters;
+#[cfg(feature = "renderer")]
+pub mod loaders;
+#[cfg(feature = "renderer")]
 pub mod themes;
 #[cfg(feature = "renderer")]
 pub mod tokens;
