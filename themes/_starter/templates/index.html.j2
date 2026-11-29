@@ -1,0 +1,33 @@
+{% extends "layout.html.j2" %}
+{% block content %}
+<main class="page-shell">
+  <section class="hero">
+    <div class="hero__copy">
+      <p class="eyebrow">{{ store.name }}</p>
+      <h1>{{ sections.hero.settings.heading }}</h1>
+      <p class="hero__description">{{ sections.hero.settings.subheading }}</p>
+      <a class="button" href="{{ routes.listing }}">{{ sections.hero.settings.cta_label }}</a>
+    </div>
+    <div class="hero__media">
+      {% if sections.hero.settings.image %}
+      <img src="{{ sections.hero.settings.image | image_url(1280) }}" alt="{{ sections.hero.settings.heading }}">
+      {% else %}
+      <div class="hero__art" aria-hidden="true"><span class="hero__art-shape"></span></div>
+      {% endif %}
+    </div>
+  </section>
+  {% if collection.products %}
+  <section aria-labelledby="featured-products">
+    <header class="section-heading">
+      <h2 id="featured-products">Shop the collection</h2>
+      <a href="{{ routes.listing }}">View all</a>
+    </header>
+    <div class="product-grid">
+      {% for product in collection.products %}
+      {% include "partials/product-card.html.j2" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

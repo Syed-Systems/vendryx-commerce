@@ -1466,6 +1466,12 @@ impl AppServer {
                 if std::env::var("STHENO_ENGINE_STOREFRONT").as_deref() == Ok("1") {
                     stheno_storefront::storefront_router(stheno_storefront::StorefrontContext {
                         store_service: store_service.clone(),
+                        loaders: stheno_storefront::loaders::LoaderContext {
+                            product_service: product_service.clone(),
+                            pricing_service: pricing_service.clone(),
+                            inventory_service: inventory_service.clone(),
+                            region_service: region_service.clone(),
+                        },
                     })
                 } else {
                     Router::new()

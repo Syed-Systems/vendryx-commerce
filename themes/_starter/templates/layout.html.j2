@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="{{ store.locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title }} · {% endif %}{{ store.name }}</title>
+  <meta name="description" content="{{ page.description }}">
+  {% if page.canonical %}<link rel="canonical" href="{{ page.canonical }}">{% endif %}
+  <link rel="stylesheet" href="{{ "theme.css" | asset_url }}">
+  <style>{{ theme_styles }}</style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-brand" href="{{ routes.home }}">
+      {% if store.logo %}<img src="{{ store.logo }}" alt="">{% endif %}
+      <span>{{ store.name }}</span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="{{ routes.home }}">Home</a>
+      <a href="{{ routes.listing }}">Shop</a>
+    </nav>
+  </header>
+  {% block content %}{% endblock %}
+  <footer class="site-footer">
+    {% include "core/attribution.html.j2" %}
+  </footer>
+</body>
+</html>
