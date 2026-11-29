@@ -115,7 +115,7 @@ fn product_not_found(id: &str) -> Response {
 /// product was served to shoppers the moment it was created — a merchant drafting a
 /// product published it by accident. Admin keeps seeing every status; this is the store
 /// boundary, so it is enforced here rather than in ProductService.
-fn is_public(p: &ProductDTO) -> bool {
+pub fn is_public(p: &ProductDTO) -> bool {
     p.status == ProductStatus::Published.as_str()
 }
 

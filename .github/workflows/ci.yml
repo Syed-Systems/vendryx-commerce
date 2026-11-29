@@ -63,6 +63,9 @@ jobs:
           ./scripts/check-migration-phases.sh
           ./scripts/check-playbook.sh
 
+      - name: Theme packs
+        run: ./scripts/check-theme-pack.sh
+
       - name: CI configuration self-check
         run: ./scripts/check-ci-postgres.sh
 

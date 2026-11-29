@@ -2738,11 +2738,14 @@ allowance are a per-merchant cost.
 **Not decided here.** The origin host, its region, backups, failover and recovery targets. One
 origin is a single point of failure, and that needs its own record once a host is chosen.
 
-**Unverified at decision time.** Tag and hostname purge availability and rate limits on the
-chosen plan tier, the `Cache-Tag` list format and size limits, `stale-while-revalidate`
-behaviour, custom-hostname pricing, wildcard certificate depth for admin hostnames, wildcard
-Tunnel routing preserving `Host`, and `stheno-file-s3` against R2 have not been tested. Each is
-an acceptance check in the spec, not an assumption.
+**Cloudflare Free, verified against published documentation on 2026-11-30.**
+
+- 2026-11-30 — Free allows tag and hostname purges at five requests per minute per account across Free zones, with a burst bucket of 25 and up to 100 operations per request. [Purge limits](https://developers.cloudflare.com/cache/how-to/purge-cache/#hostname-tag-prefix-url-and-purge-everything-limits)
+- 2026-11-30 — Cloudflare for SaaS includes 100 custom hostnames on Free. Each additional hostname costs USD 0.10. [Cloudflare for SaaS plans](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/plans/)
+- 2026-11-30 — Tunnel HTTP ingress preserves the incoming `Host` by default. Setting `httpHostHeader` overrides it. [Tunnel configuration](https://developers.cloudflare.com/tunnel/configuration/#origin-parameters)
+
+The live origin still needs acceptance checks for the tag list and caching behavior, wildcard
+certificate depth, wildcard Tunnel routing, and `stheno-file-s3` against R2.
 
 ### Reversal condition
 
@@ -2857,9 +2860,12 @@ storefront implementations coexist for one migration.
 tenant-override headers, translating `CF-IPCountry`, the admin and storefront host split) move
 into the engine now that the engine serves the storefront itself. That needs its own record.
 
-**Unverified at decision time.** Tag-purge availability on the owner's Cloudflare plan (already
-open under ADR-037), Lighthouse targets on the converted themes, and `minijinja` template load
-time with all themes installed. Each is an acceptance check in the spec, not an assumption.
+**Cloudflare Free, verified against published documentation on 2026-11-30.** Tag purges are
+available at five requests per minute per account across Free zones, with a burst bucket of 25
+and up to 100 operations per request. [Purge limits](https://developers.cloudflare.com/cache/how-to/purge-cache/#hostname-tag-prefix-url-and-purge-everything-limits)
+
+Lighthouse targets on converted themes and MiniJinja template load time with all themes
+installed remain acceptance checks.
 
 ### Implementation
 

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "starter",
+  "name": "Starter",
+  "tokens": [
+    { "id": "canvas", "type": "color", "default": "#F5F2EA", "label": "Page background" },
+    { "id": "ink", "type": "color", "default": "#1C2824", "label": "Primary text" },
+    { "id": "ink_muted", "type": "color", "default": "#52625A", "label": "Secondary text" },
+    { "id": "accent", "type": "color", "default": "#28634F", "label": "Accent" },
+    { "id": "surface", "type": "color", "default": "#FCFBF7", "label": "Card surface" },
+    { "id": "font_body", "type": "font", "options": ["inter", "plus_jakarta_sans", "noto_sans_bengali"], "default": "inter", "label": "Body font" },
+    { "id": "font_heading", "type": "font", "options": ["playfair", "cinzel", "inter"], "default": "playfair", "label": "Heading font" },
+    { "id": "radius_card", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 20, "label": "Card corners" },
+    { "id": "radius_button", "type": "range", "min": 0, "max": 24, "unit": "px", "default": 24, "label": "Button corners" },
+    { "id": "space_unit", "type": "range", "min": 4, "max": 16, "unit": "px", "default": 8, "label": "Spacing unit" },
+    { "id": "card_style", "type": "select", "options": ["soft", "outlined"], "default": "soft", "label": "Product card style" },
+    { "id": "grid_columns", "type": "range", "min": 2, "max": 5, "default": 3, "label": "Products per row" },
+    { "id": "image_aspect", "type": "select", "options": ["portrait", "square"], "default": "portrait", "label": "Product image shape" }
+  ],
+  "sections": {
+    "index": [
+      {
+        "type": "hero",
+        "settings": [
+          { "id": "heading", "type": "text", "max_length": 80, "default": "Objects for everyday rituals", "label": "Heading" },
+          { "id": "subheading", "type": "text", "max_length": 180, "default": "Thoughtful pieces for the moments that make a place feel like home.", "label": "Description" },
+          { "id": "image", "type": "image", "label": "Hero image" },
+          { "id": "cta_label", "type": "text", "max_length": 24, "default": "Explore the collection", "label": "Button label" }
+        ]
+      }
+    ]
+  }
+}

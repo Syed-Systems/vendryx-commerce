@@ -203,7 +203,7 @@ attribution. A theme includes them and cannot override them.
   "tokens": [
     { "id": "ink", "type": "color", "default": "#0E1116", "label": "Text" },
     { "id": "radius_card", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 16, "label": "Card corner radius" },
-    { "id": "font_heading", "type": "font", "options": ["outfit", "dm_sans"], "default": "outfit", "label": "Heading font" },
+    { "id": "font_heading", "type": "font", "options": ["inter", "geist"], "default": "inter", "label": "Heading font" },
     { "id": "card_style", "type": "select", "options": ["minimal", "framed", "editorial"], "default": "minimal", "label": "Product card style" },
     { "id": "grid_columns", "type": "range", "min": 2, "max": 5, "default": 4, "label": "Products per row" }
   ],
@@ -290,16 +290,17 @@ Status values: `todo`, `in progress (<date>)`, `blocked: <reason>`, `done (<comm
 |---|---|---|---|
 | T0.1 | Merge `main` into PR #4 and park the AI Studio storefront as design source | — | done (PR #4, merge commit `905a33d2`) |
 | T0.2 | Land the docs for ADR-038 (this plan, AGENTS.md, ADR index, authoring contract) | — | in progress (docs/storefront-theme-engine, 2026-11-27) |
-| T1.1 | `stheno-storefront` crate skeleton, mounted in the engine | T0.1 | todo |
-| T1.2 | `theme.json` schema, Rust types and validator | T0.1 | todo |
-| T1.3 | Theme loading from `STHENO_THEMES_DIR` and hashed asset serving | T1.1, T1.2 | todo |
-| T1.4 | Token compiler and `settings` / `sections` objects | T1.2, T1.3 | todo |
-| T1.5 | Loaders and filters for home, listing and product pages | T1.1 | todo |
-| T1.6 | Cache headers and tenant-prefixed tags on rendered pages | T1.5 | todo |
-| T1.7 | Core partials: attribution footer and the include mechanism | T1.3 | todo |
-| T1.8 | Confirm Cloudflare plan facts (owner input) and record them | — | todo |
-| T1.9 | `scripts/check-theme-pack.sh` gate, wired into CI | T1.2 | todo |
-| T1.10 | `themes/_starter` reference theme, passing the gate | T1.4, T1.5, T1.7, T1.9 | todo |
+| T1.1 | `stheno-storefront` crate skeleton, mounted in the engine | T0.1 | done (ee298fa) |
+| T1.2 | `theme.json` schema, Rust types and validator | T0.1 | done (c47732b) |
+| T1.3 | Theme loading from `STHENO_THEMES_DIR` and hashed asset serving | T1.1, T1.2 | done (bac1fa6) |
+| T1.4 | Token compiler and `settings` / `sections` objects | T1.2, T1.3 | done (0b21c7e) |
+| T1.5a | Persist category membership and query published catalog pages | T1.1 | done (5476483) |
+| T1.5 | Loaders and filters for home, listing and product pages | T1.1, T1.5a | done (7679f9d) |
+| T1.6 | Cache headers and tenant-prefixed tags on rendered pages | T1.5 | done (0674fd3) |
+| T1.7 | Core partials: attribution footer and the include mechanism | T1.3 | done (ba343b1) |
+| T1.8 | Confirm Cloudflare plan facts (owner input) and record them | — | done (092bb59) |
+| T1.9 | `scripts/check-theme-pack.sh` gate, wired into CI | T1.2 | done (204b525) |
+| T1.10 | `themes/_starter` reference theme, passing the gate | T1.4, T1.5, T1.7, T1.9 | done (9db4df0) |
 | T2.1 | Migration: per-tenant theme selection and token values | T0.1 | todo |
 | T2.2 | Admin endpoints for themes and appearance, with validation and purge | T1.2, T2.1 | todo |
 | T2.3 | Admin Appearance screen generated from `theme.json` | T2.2 | todo |
@@ -326,14 +327,14 @@ Status values: `todo`, `in progress (<date>)`, `blocked: <reason>`, `done (<comm
 | T4.14 | Cut-over: engine serves all storefront hosts; delete `apps/storefront` | T2.3, T3.1–T3.7, T4.1–T4.13 | todo |
 | T5.1 | Finalize THEME_AUTHORING.md and the AI Studio prompt | T1.10, T2.3 | todo |
 | T5.2 | Origin proxy duties after cut-over (ADR-039) | T4.14 | todo |
-| T6.1 | Upgrade `diesel-async` past 0.5 and `diesel` to >= 2.3.8; remove the two ignores in `.cargo/audit.toml` | — | todo |
+| T6.1 | Upgrade `diesel-async` past 0.5 and `diesel` to >= 2.3.8; remove the two ignores in `.cargo/audit.toml` | — | done (07b32fd) |
 | T7.1 | Edge acceptance checklist | T1.8, O1, T7.2 | todo |
 | T7.2 | Staging environment | O2, O3 | todo |
 | T7.3 | Payments in sandbox on staging | T4.5–T4.7, T7.2, O4 | todo |
 | T7.4 | Backups and a restore drill | T7.2 | todo |
 | T7.5 | Platform backlog outside the storefront (pointer) | — | todo |
 | T7.6 | Production launch | T4.14, T5.2, T7.1–T7.4, O5, O6 | todo |
-| O1 | **Owner:** tell agents the Cloudflare plan level (feeds T1.8) | — | todo |
+| O1 | **Owner:** tell agents the Cloudflare plan level (feeds T1.8) | — | done (owner confirmed Free on 2026-11-30) |
 | O2 | **Owner:** choose the staging and production server | — | todo |
 | O3 | **Owner:** create the Cloudflare Tunnel and put its token on the server | O2 | todo |
 | O4 | **Owner:** enter sandbox credentials for Stripe, bKash, Nagad, SSLCommerz in the staging admin | T7.2 | todo |
@@ -424,7 +425,7 @@ Facts every Phase 1 task relies on (verified against the code):
   rendered by `minijinja` containing the tenant's store name. With it unset, nothing changes.
 - **Create:**
   - `crates/storefront/stheno-storefront/Cargo.toml`: `name = "stheno-storefront"`,
-    `edition = "2021"`, dependencies `axum`, `minijinja = { version = "3", features = ["loader"] }`,
+    `edition = "2021"`, dependencies `axum`, `minijinja = "3"`,
     `serde`, `serde_json`, `tokio`, `stheno-db`, `stheno-store`, `stheno-types` (all `workspace = true`
     except `minijinja`).
   - `crates/storefront/stheno-storefront/src/lib.rs` with exactly this public surface:
@@ -447,9 +448,10 @@ Facts every Phase 1 task relies on (verified against the code):
     `stheno-storefront` cannot depend on `stheno-server` (that would be a dependency cycle).
 - **Edit:**
   - root `Cargo.toml`: add `"crates/storefront/stheno-storefront",` to `[workspace] members` after
-    `"crates/api/stheno-api-store",`; add `minijinja = { version = "3", features = ["loader"] }` and
+    `"crates/api/stheno-api-store",`; add `minijinja = "3"` and
     `stheno-storefront = { path = "crates/storefront/stheno-storefront", version = "0.1.0" }` to
-    `[workspace.dependencies]`.
+    `[workspace.dependencies]`. MiniJinja 3 includes template loading by default.
+  - `Cargo.lock`: regenerate for the new workspace crate and MiniJinja dependency.
   - `crates/stheno-server/Cargo.toml`: add `stheno-storefront = { workspace = true }`.
   - `crates/stheno-server/src/lib.rs`: in the `tenant_routes` builder (line 1429), before the
     tenant layer is applied, add
@@ -506,8 +508,9 @@ Facts every Phase 1 task relies on (verified against the code):
         -> Result<(), Vec<ValidationError>>;
     ```
 
-    `TokenDef` and `SectionDef` carry `id` (`^[a-z][a-z0-9_]{0,40}$`), `label` (1–60 chars) and the
-    flattened `TokenKind`. You may add private helpers; do not add public items.
+    `TokenDef` carries `id` (`^[a-z][a-z0-9_]{0,40}$`), `label` (1–60 chars), and the
+    flattened `TokenKind`. `SectionDef` has `type` and `settings: Vec<TokenDef>`, as shown in §2.2.
+    Export the schema module from the crate root. You may add private helpers.
   - Rules `parse_manifest` enforces beyond serde: `schema_version == 1`; ids unique within
     `tokens` and within each section; `Range`: `min <= default <= max`; `Select`/`Font`: non-empty
     `options` containing `default`; `Color`: `^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$`; `Font`
@@ -564,6 +567,14 @@ Facts every Phase 1 task relies on (verified against the code):
 - **Acceptance (tests):** `merchant_value_overrides_default`, `invalid_merchant_value_is_rejected_before_css`,
   `style_block_is_sorted_and_stable` (a snapshot string written in the test), `text_tokens_are_not_emitted_as_css`.
 - **Verify:** `cargo test -p stheno-storefront --test tokens`.
+
+#### T1.5a Published catalog paging prerequisite
+
+The existing product query paginates before the public status check, and the category
+membership write was a no-op. Add a tenant-isolated category membership relation and
+use the product module's existing collection ID. Apply publish state and membership
+in Postgres before pagination. External Admin and Store API response shapes stay frozen.
+Verify with the migrated category and collection cases in the T1.5 loader tests.
 
 #### T1.5 Loaders and filters for home, listing and product pages
 
