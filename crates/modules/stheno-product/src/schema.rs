@@ -1,7 +1,7 @@
 //! Diesel schema table definitions for `stheno-product` (TRD §4.1).
 
 diesel::table! {
-    product (id) {
+    product.product (id) {
         id -> Text,
         title -> Text,
         handle -> Text,
@@ -126,7 +126,7 @@ diesel::table! {
 }
 
 diesel::table! {
-    product_category (id) {
+    product.product_category (id) {
         id -> Text,
         name -> Text,
         handle -> Text,
@@ -175,3 +175,13 @@ diesel::table! {
         metadata -> Nullable<Jsonb>,
     }
 }
+
+diesel::table! {
+    product.product_category_product (category_id, product_id) {
+        category_id -> Text,
+        product_id -> Text,
+        tenant_id -> Text,
+    }
+}
+
+diesel::allow_tables_to_appear_in_same_query!(product, product_category_product);

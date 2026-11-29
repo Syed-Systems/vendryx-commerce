@@ -389,6 +389,65 @@ impl ProductService {
         Ok((rows.iter().map(product_dto).collect(), count))
     }
 
+    /// Lists published products, with optional category and collection membership.
+    pub async fn query_published_products_paged(
+        &self,
+        category_id: Option<&str>,
+        collection_id: Option<&str>,
+        limit: usize,
+        offset: usize,
+    ) -> Result<(Vec<ProductDTO>, i64)> {
+        use crate::schema::{product as p, product_category_product as cp};
+        use stheno_db::diesel::{ExpressionMethods, QueryDsl, SelectableHelper};
+
+        let category_id = category_id.map(str::to_owned);
+        let collection_id = collection_id.map(str::to_owned);
+        let limit = limit.clamp(1, MAX_PAGE_LIMIT) as i64;
+        let offset = i64::try_from(offset).map_err(|_| Error::Invalid {
+            code: "product_offset_out_of_range",
+            message: "Product offset exceeds the database range".to_owned(),
+            field: Some("offset".to_owned()),
+        })?;
+        stheno_db::tenant::with_tenant_conn(&self.pool, move |conn| {
+            Box::pin(async move {
+                let query = || {
+                    let mut query = p::table
+                        .filter(p::deleted_at.is_null())
+                        .filter(p::status.eq(ProductStatus::Published.as_str()))
+                        .into_boxed();
+                    if let Some(id) = &collection_id {
+                        query = query.filter(p::collection_id.eq(id));
+                    }
+                    if let Some(id) = &category_id {
+                        query = query.filter(
+                            p::id.eq_any(
+                                cp::table
+                                    .filter(cp::category_id.eq(id))
+                                    .select(cp::product_id),
+                            ),
+                        );
+                    }
+                    query
+                };
+                let count = query()
+                    .count()
+                    .get_result(conn)
+                    .await
+                    .map_err(|error| Error::Database(error.to_string()))?;
+                let rows = query()
+                    .order((p::created_at.desc(), p::id.desc()))
+                    .offset(offset)
+                    .limit(limit)
+                    .select(Product::as_select())
+                    .load(conn)
+                    .await
+                    .map_err(|error| Error::Database(error.to_string()))?;
+                Ok((rows.iter().map(product_dto).collect(), count))
+            })
+        })
+        .await
+    }
+
     // ---- options and option values --------------------------------------
 
     pub async fn create_option(&self, product_id: &str, title: &str) -> Result<String> {
@@ -785,13 +844,65 @@ impl ProductService {
         Ok(())
     }
 
+    /// Updates category membership atomically. Adding an existing relation is a no-op.
     pub async fn batch_update_category_products(
         &self,
-        _category_id: &str,
-        _add: Vec<String>,
-        _remove: Vec<String>,
+        category_id: &str,
+        add: Vec<String>,
+        remove: Vec<String>,
     ) -> Result<()> {
-        Ok(())
+        use crate::schema::{
+            product as p, product_category as cat, product_category_product as cp,
+        };
+        use stheno_db::diesel::{BoolExpressionMethods, ExpressionMethods, QueryDsl};
+
+        let category_id = category_id.to_owned();
+        stheno_db::tenant::with_tenant_conn(&self.pool, move |conn| {
+            Box::pin(async move {
+                let category_exists: i64 = cat::table
+                    .filter(cat::id.eq(&category_id))
+                    .filter(cat::deleted_at.is_null())
+                    .count()
+                    .get_result(conn)
+                    .await
+                    .map_err(|error| Error::Database(error.to_string()))?;
+                if category_exists == 0 {
+                    return Err(Error::NotFound {
+                        entity: "product_category",
+                        id: category_id,
+                    });
+                }
+                let available: Vec<String> = p::table
+                    .filter(p::id.eq_any(add))
+                    .filter(p::deleted_at.is_null())
+                    .select(p::id)
+                    .load(conn)
+                    .await
+                    .map_err(|error| Error::Database(error.to_string()))?;
+                let additions: Vec<_> = available
+                    .iter()
+                    .map(|id| (cp::category_id.eq(&category_id), cp::product_id.eq(id)))
+                    .collect();
+                diesel::insert_into(cp::table)
+                    .values(additions)
+                    .on_conflict_do_nothing()
+                    .execute(conn)
+                    .await
+                    .map_err(|error| Error::Database(error.to_string()))?;
+                diesel::delete(
+                    cp::table.filter(
+                        cp::category_id
+                            .eq(&category_id)
+                            .and(cp::product_id.eq_any(remove)),
+                    ),
+                )
+                .execute(conn)
+                .await
+                .map_err(|error| Error::Database(error.to_string()))?;
+                Ok(())
+            })
+        })
+        .await
     }
 
     // ---- categories -----------------------------------------------------
@@ -838,6 +949,38 @@ impl ProductService {
             .retrieve(None, id)
             .await
             .map(|c| category_dto(&c))
+    }
+
+    /// Resolves a visible storefront category by its exact handle.
+    pub async fn get_public_category_by_handle(&self, handle: &str) -> Result<ProductCategoryDTO> {
+        use crate::schema::product_category as cat;
+        use stheno_db::diesel::{ExpressionMethods, QueryDsl, SelectableHelper};
+
+        let handle = handle.to_owned();
+        stheno_db::tenant::with_tenant_conn(&self.pool, move |conn| {
+            Box::pin(async move {
+                let matches: Vec<ProductCategory> = cat::table
+                    .filter(cat::handle.eq(&handle))
+                    .filter(cat::deleted_at.is_null())
+                    .filter(cat::is_active.eq(true))
+                    .filter(cat::is_internal.eq(false))
+                    .order((cat::rank.asc(), cat::id.asc()))
+                    .limit(1)
+                    .select(ProductCategory::as_select())
+                    .load(conn)
+                    .await
+                    .map_err(|error| Error::Database(error.to_string()))?;
+                matches
+                    .as_slice()
+                    .first()
+                    .map(category_dto)
+                    .ok_or(Error::NotFound {
+                        entity: "product_category",
+                        id: handle,
+                    })
+            })
+        })
+        .await
     }
 
     pub async fn list_categories(&self) -> Result<Vec<ProductCategoryDTO>> {
@@ -932,6 +1075,21 @@ impl ProductService {
 
     pub async fn delete_collection(&self, id: &str) -> Result<()> {
         self.collections.soft_delete(None, id).await
+    }
+
+    /// Resolves a live storefront collection by its exact handle.
+    pub async fn get_collection_by_handle(&self, handle: &str) -> Result<ProductCollectionDTO> {
+        let gate = Self::live(1).with_predicate("handle", FilterOp::Eq(handle.to_owned()));
+        self.collections
+            .list(None, &gate)
+            .await?
+            .as_slice()
+            .first()
+            .map(collection_dto)
+            .ok_or_else(|| Error::NotFound {
+                entity: "product_collection",
+                id: handle.to_owned(),
+            })
     }
 
     pub async fn list_collections(&self) -> Result<Vec<ProductCollectionDTO>> {
