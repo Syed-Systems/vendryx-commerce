@@ -290,8 +290,8 @@ Status values: `todo`, `in progress (<date>)`, `blocked: <reason>`, `done (<comm
 |---|---|---|---|
 | T0.1 | Merge `main` into PR #4 and park the AI Studio storefront as design source | — | done (PR #4, merge commit `905a33d2`) |
 | T0.2 | Land the docs for ADR-038 (this plan, AGENTS.md, ADR index, authoring contract) | — | in progress (docs/storefront-theme-engine, 2026-11-27) |
-| T1.1 | `stheno-storefront` crate skeleton, mounted in the engine | T0.1 | blocked: `cargo deny check` fails on the baseline and this branch |
-| T1.2 | `theme.json` schema, Rust types and validator | T0.1 | in progress (2026-11-28) |
+| T1.1 | `stheno-storefront` crate skeleton, mounted in the engine | T0.1 | done (ee298fa) |
+| T1.2 | `theme.json` schema, Rust types and validator | T0.1 | done (c47732b) |
 | T1.3 | Theme loading from `STHENO_THEMES_DIR` and hashed asset serving | T1.1, T1.2 | todo |
 | T1.4 | Token compiler and `settings` / `sections` objects | T1.2, T1.3 | todo |
 | T1.5 | Loaders and filters for home, listing and product pages | T1.1 | todo |
@@ -326,7 +326,7 @@ Status values: `todo`, `in progress (<date>)`, `blocked: <reason>`, `done (<comm
 | T4.14 | Cut-over: engine serves all storefront hosts; delete `apps/storefront` | T2.3, T3.1–T3.7, T4.1–T4.13 | todo |
 | T5.1 | Finalize THEME_AUTHORING.md and the AI Studio prompt | T1.10, T2.3 | todo |
 | T5.2 | Origin proxy duties after cut-over (ADR-039) | T4.14 | todo |
-| T6.1 | Upgrade `diesel-async` past 0.5 and `diesel` to >= 2.3.8; remove the two ignores in `.cargo/audit.toml` | — | todo |
+| T6.1 | Upgrade `diesel-async` past 0.5 and `diesel` to >= 2.3.8; remove the two ignores in `.cargo/audit.toml` | — | done (07b32fd) |
 | T7.1 | Edge acceptance checklist | T1.8, O1, T7.2 | todo |
 | T7.2 | Staging environment | O2, O3 | todo |
 | T7.3 | Payments in sandbox on staging | T4.5–T4.7, T7.2, O4 | todo |
