@@ -1,5 +1,7 @@
 //! Tenant-scoped server-rendered storefront routes.
 
+pub mod schema;
+
 use axum::{
     http::StatusCode,
     response::{Html, IntoResponse},

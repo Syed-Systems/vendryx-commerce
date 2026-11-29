@@ -41,7 +41,7 @@ Templates use [minijinja](https://docs.rs/minijinja), which follows Jinja2 synta
     { "id": "canvas", "type": "color", "default": "#FAF8F5", "label": "Page background" },
     { "id": "ink", "type": "color", "default": "#1A1F1C", "label": "Text" },
     { "id": "accent", "type": "color", "default": "#2F6B4F", "label": "Accent" },
-    { "id": "font_heading", "type": "font", "options": ["cormorant", "playfair"], "default": "cormorant", "label": "Heading font" },
+    { "id": "font_heading", "type": "font", "options": ["playfair", "cinzel"], "default": "playfair", "label": "Heading font" },
     { "id": "radius_card", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 12, "label": "Card corners" },
     { "id": "card_style", "type": "select", "options": ["minimal", "framed"], "default": "minimal", "label": "Product card" },
     { "id": "grid_columns", "type": "range", "min": 2, "max": 5, "default": 4, "label": "Products per row" }

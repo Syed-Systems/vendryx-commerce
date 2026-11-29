@@ -1,11 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Vendryx storefront theme manifest",
+  "description": "Editor schema for the theme manifest. The Rust validator also checks cross-field constraints and richtext safety.",
   "type": "object",
   "required": ["schema_version", "id", "name", "tokens", "sections"],
   "properties": {
     "schema_version": { "type": "integer", "const": 1 },
-    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,40}$" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,40}(?![\\s\\S])" },
     "name": { "type": "string", "minLength": 1, "maxLength": 60 },
     "tokens": { "type": "array", "items": { "$ref": "#/$defs/token" } },
     "sections": {
@@ -19,7 +20,7 @@
   },
   "additionalProperties": false,
   "$defs": {
-    "tokenId": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,40}$" },
+    "tokenId": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,40}(?![\\s\\S])" },
     "label": { "type": "string", "minLength": 1, "maxLength": 60 },
     "fontKey": {
       "type": "string",
@@ -44,7 +45,7 @@
       "properties": {
         "id": { "$ref": "#/$defs/tokenId" },
         "type": { "const": "color" },
-        "default": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$" },
+        "default": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?(?![\\s\\S])" },
         "label": { "$ref": "#/$defs/label" }
       },
       "additionalProperties": false
@@ -127,7 +128,7 @@
       "properties": {
         "id": { "$ref": "#/$defs/tokenId" },
         "type": { "const": "url" },
-        "default": { "type": ["string", "null"] },
+        "default": { "type": ["string", "null"], "pattern": "^(?:https://[^/?#\\s\\\\][^\\s\\\\]*|/(?!/)[^\\s\\\\]*)(?![\\s\\S])" },
         "label": { "$ref": "#/$defs/label" }
       },
       "additionalProperties": false

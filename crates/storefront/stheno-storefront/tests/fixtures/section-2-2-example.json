@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "hydro-vessel",
+  "name": "Hydro Vessel",
+  "tokens": [
+    { "id": "ink", "type": "color", "default": "#0E1116", "label": "Text" },
+    { "id": "radius_card", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 16, "label": "Card corner radius" },
+    { "id": "font_heading", "type": "font", "options": ["inter", "geist"], "default": "inter", "label": "Heading font" },
+    { "id": "card_style", "type": "select", "options": ["minimal", "framed", "editorial"], "default": "minimal", "label": "Product card style" },
+    { "id": "grid_columns", "type": "range", "min": 2, "max": 5, "default": 4, "label": "Products per row" }
+  ],
+  "sections": {
+    "index": [
+      { "type": "hero", "settings": [
+        { "id": "heading", "type": "text", "max_length": 80, "default": "Built for altitude", "label": "Heading" },
+        { "id": "image", "type": "image", "label": "Image" }
+      ]}
+    ]
+  }
+}
