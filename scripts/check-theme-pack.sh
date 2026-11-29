@@ -50,7 +50,7 @@ def scan_text(path, text, fail):
     for pattern, reason in RULES:
         for match in re.finditer(pattern, text, re.I):
             if reason == "external src or href" and not (
-                path.name.endswith((".html", ".j2", ".svg"))
+                path.name.lower().endswith((".html", ".j2", ".svg"))
             ):
                 continue
             fail(path, text.count("\n", 0, match.start()) + 1, reason)
@@ -64,7 +64,7 @@ def scan_text(path, text, fail):
             if not zero_allowed and TOKEN_VALUE.fullmatch(value) is None:
                 fail(path, line, f"{property_name} must use a token")
         if (
-            path.suffix == ".css"
+            path.suffix.lower() == ".css"
             or property_name.startswith("--")
             or property_name in ("color", "background", "background-color", "fill", "stroke",
                                  "border", "border-color", "box-shadow", "text-shadow")
@@ -109,7 +109,7 @@ def check(directory):
         fail(Path("theme.json"), 1, "theme manifest is missing")
         return False
     result = subprocess.run(
-        ["cargo", "run", "--locked", "-q", "-p", "stheno-storefront", "--bin",
+        ["cargo", "run", "--locked", "-q", "-p", "stheno-storefront", "--no-default-features", "--bin",
          "validate-theme", "--", str(directory)],
         check=False,
     )
@@ -133,7 +133,7 @@ def check(directory):
                 fail(relative, 1, "theme paths must stay inside the theme folder")
             elif relative.parts[:2] == ("templates", "core"):
                 fail(relative, 1, "core partials belong to the engine")
-            elif path.is_file() and path.name.endswith(TEXT_EXTENSIONS):
+            elif path.is_file() and path.name.lower().endswith(TEXT_EXTENSIONS):
                 try:
                     scan_text(relative, path.read_text(encoding="utf-8"), fail)
                 except (OSError, UnicodeError):
