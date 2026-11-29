@@ -10,6 +10,8 @@ pub mod filters;
 #[cfg(feature = "renderer")]
 pub mod loaders;
 #[cfg(feature = "renderer")]
+pub mod render;
+#[cfg(feature = "renderer")]
 pub mod themes;
 #[cfg(feature = "renderer")]
 pub mod tokens;
