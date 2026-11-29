@@ -292,13 +292,13 @@ Status values: `todo`, `in progress (<date>)`, `blocked: <reason>`, `done (<comm
 | T0.2 | Land the docs for ADR-038 (this plan, AGENTS.md, ADR index, authoring contract) | — | in progress (docs/storefront-theme-engine, 2026-11-27) |
 | T1.1 | `stheno-storefront` crate skeleton, mounted in the engine | T0.1 | done (ee298fa) |
 | T1.2 | `theme.json` schema, Rust types and validator | T0.1 | done (c47732b) |
-| T1.3 | Theme loading from `STHENO_THEMES_DIR` and hashed asset serving | T1.1, T1.2 | todo |
+| T1.3 | Theme loading from `STHENO_THEMES_DIR` and hashed asset serving | T1.1, T1.2 | in progress (2026-11-30) |
 | T1.4 | Token compiler and `settings` / `sections` objects | T1.2, T1.3 | todo |
-| T1.5 | Loaders and filters for home, listing and product pages | T1.1 | todo |
+| T1.5 | Loaders and filters for home, listing and product pages | T1.1 | in progress (2026-11-30) |
 | T1.6 | Cache headers and tenant-prefixed tags on rendered pages | T1.5 | todo |
 | T1.7 | Core partials: attribution footer and the include mechanism | T1.3 | todo |
 | T1.8 | Confirm Cloudflare plan facts (owner input) and record them | — | todo |
-| T1.9 | `scripts/check-theme-pack.sh` gate, wired into CI | T1.2 | todo |
+| T1.9 | `scripts/check-theme-pack.sh` gate, wired into CI | T1.2 | in progress (2026-11-30) |
 | T1.10 | `themes/_starter` reference theme, passing the gate | T1.4, T1.5, T1.7, T1.9 | todo |
 | T2.1 | Migration: per-tenant theme selection and token values | T0.1 | todo |
 | T2.2 | Admin endpoints for themes and appearance, with validation and purge | T1.2, T2.1 | todo |
