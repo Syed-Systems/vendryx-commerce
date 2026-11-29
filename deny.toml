@@ -1,0 +1,24 @@
+[licenses]
+# Permissive licenses used by the workspace and its locked dependency graph.
+allow = [
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+    "Zlib",
+]
+
+[[licenses.exceptions]]
+name = "webpki-roots"
+version = "1.0.12"
+allow = ["CDLA-Permissive-2.0"]
+
+[advisories]
+# Diesel's chrono feature keeps chrono in the database and DTO graph. This
+# informational exception expires while those date/time integrations migrate.
+ignore = [
+    { id = "RUSTSEC-2026-0543", reason = "Chrono is unmaintained and Diesel and persisted DTOs still use its types. Migrate those integrations before this exception expires.", expiry = "2027-02-26" },
+]
