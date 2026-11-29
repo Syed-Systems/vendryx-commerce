@@ -292,15 +292,15 @@ Status values: `todo`, `in progress (<date>)`, `blocked: <reason>`, `done (<comm
 | T0.2 | Land the docs for ADR-038 (this plan, AGENTS.md, ADR index, authoring contract) | — | in progress (docs/storefront-theme-engine, 2026-11-27) |
 | T1.1 | `stheno-storefront` crate skeleton, mounted in the engine | T0.1 | done (ee298fa) |
 | T1.2 | `theme.json` schema, Rust types and validator | T0.1 | done (c47732b) |
-| T1.3 | Theme loading from `STHENO_THEMES_DIR` and hashed asset serving | T1.1, T1.2 | in progress (2026-11-30) |
-| T1.4 | Token compiler and `settings` / `sections` objects | T1.2, T1.3 | in progress (2026-11-30) |
-| T1.5a | Persist category membership and query published catalog pages | T1.1 | in progress (2026-11-30) |
-| T1.5 | Loaders and filters for home, listing and product pages | T1.1, T1.5a | in progress (2026-11-30) |
-| T1.6 | Cache headers and tenant-prefixed tags on rendered pages | T1.5 | in progress (2026-11-30) |
-| T1.7 | Core partials: attribution footer and the include mechanism | T1.3 | in progress (2026-11-30) |
+| T1.3 | Theme loading from `STHENO_THEMES_DIR` and hashed asset serving | T1.1, T1.2 | done (bac1fa6) |
+| T1.4 | Token compiler and `settings` / `sections` objects | T1.2, T1.3 | done (0b21c7e) |
+| T1.5a | Persist category membership and query published catalog pages | T1.1 | done (5476483) |
+| T1.5 | Loaders and filters for home, listing and product pages | T1.1, T1.5a | done (7679f9d) |
+| T1.6 | Cache headers and tenant-prefixed tags on rendered pages | T1.5 | done (0674fd3) |
+| T1.7 | Core partials: attribution footer and the include mechanism | T1.3 | done (ba343b1) |
 | T1.8 | Confirm Cloudflare plan facts (owner input) and record them | — | done (092bb59) |
 | T1.9 | `scripts/check-theme-pack.sh` gate, wired into CI | T1.2 | done (204b525) |
-| T1.10 | `themes/_starter` reference theme, passing the gate | T1.4, T1.5, T1.7, T1.9 | in progress (2026-11-30) |
+| T1.10 | `themes/_starter` reference theme, passing the gate | T1.4, T1.5, T1.7, T1.9 | done (9db4df0) |
 | T2.1 | Migration: per-tenant theme selection and token values | T0.1 | todo |
 | T2.2 | Admin endpoints for themes and appearance, with validation and purge | T1.2, T2.1 | todo |
 | T2.3 | Admin Appearance screen generated from `theme.json` | T2.2 | todo |
@@ -334,7 +334,7 @@ Status values: `todo`, `in progress (<date>)`, `blocked: <reason>`, `done (<comm
 | T7.4 | Backups and a restore drill | T7.2 | todo |
 | T7.5 | Platform backlog outside the storefront (pointer) | — | todo |
 | T7.6 | Production launch | T4.14, T5.2, T7.1–T7.4, O5, O6 | todo |
-| O1 | **Owner:** tell agents the Cloudflare plan level (feeds T1.8) | — | todo |
+| O1 | **Owner:** tell agents the Cloudflare plan level (feeds T1.8) | — | done (owner confirmed Free on 2026-11-30) |
 | O2 | **Owner:** choose the staging and production server | — | todo |
 | O3 | **Owner:** create the Cloudflare Tunnel and put its token on the server | O2 | todo |
 | O4 | **Owner:** enter sandbox credentials for Stripe, bKash, Nagad, SSLCommerz in the staging admin | T7.2 | todo |

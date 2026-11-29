@@ -5,6 +5,17 @@ synchronizations. Enforced by `python scripts/doc-sync-workflow.py`.
 
 ---
 
+### Session Log — 2026-11-30 (ADR-038 Phase 1 storefront renderer)
+
+- Opting into the starter theme renders home, the store listing, category and collection listings, and product detail through the Rust engine. The catalog loaders reuse the Store API product and price expansion. The engine preserves the published-product boundary and derives the currency from the selected country.
+- Public pages use tenant-scoped cache tags and checked template assets use immutable content hashes. The engine owns the Free-plan attribution partial and hashes the generated inline styles in its Content Security Policy.
+- The initial Postgres run caught unqualified Diesel table bindings. Qualifying the product tables fixed the membership and pagination tests in the tenant-scoped database.
+- Space passed 97 storefront tests across the library, schema, loaders, cache, core partials, tokens, assets and starter targets. The theme pack and its 16 gate fixtures, storefront Clippy, docs links, and module and migration checks also passed.
+- Phase 1 opts into the reference theme with `STHENO_THEMES_INCLUDE_STARTER=1`. Persisted merchant theme choice belongs to Phase 2.
+- Ladder rung 2. Reused product expansion, region resolution, branding, cache tags and the server's existing tenant middleware.
+
+---
+
 ### Session Log — 2026-11-27 (ADR-038 storefront theme engine, docs only)
 
 **Objective**: Record the decision to render storefronts in the Rust engine from tokenized template themes, and publish a task-by-task plan any agent can pick up.
