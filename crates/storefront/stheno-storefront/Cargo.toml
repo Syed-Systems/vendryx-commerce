@@ -6,12 +6,51 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 
+[features]
+default = ["renderer"]
+renderer = [
+    "dep:axum",
+    "dep:minijinja",
+    "dep:tokio",
+    "dep:stheno-db",
+    "dep:stheno-store",
+    "dep:stheno-types",
+    "dep:sha2",
+    "dep:tracing",
+    "dep:stheno-product",
+    "dep:stheno-pricing",
+    "dep:stheno-inventory",
+    "dep:stheno-region",
+    "dep:stheno-api-store",
+    "dep:stheno-api-core",
+    "dep:base64",
+    "dep:url",
+    "dep:rust_decimal",
+    "dep:chrono",
+]
+
 [dependencies]
-axum = { workspace = true }
-minijinja = { workspace = true }
+axum = { workspace = true, optional = true }
+minijinja = { workspace = true, features = ["serde"], optional = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-tokio = { workspace = true }
-stheno-db = { workspace = true }
-stheno-store = { workspace = true }
-stheno-types = { workspace = true }
+tokio = { workspace = true, optional = true }
+stheno-db = { workspace = true, optional = true }
+stheno-store = { workspace = true, optional = true }
+stheno-types = { workspace = true, optional = true }
+sha2 = { workspace = true, optional = true }
+tracing = { workspace = true, optional = true }
+stheno-product = { workspace = true, optional = true }
+stheno-pricing = { workspace = true, optional = true }
+stheno-inventory = { workspace = true, optional = true }
+stheno-region = { workspace = true, optional = true }
+stheno-api-store = { workspace = true, optional = true }
+stheno-api-core = { workspace = true, optional = true }
+base64 = { version = "0.22", optional = true }
+url = { workspace = true, optional = true }
+rust_decimal = { workspace = true, optional = true }
+chrono = { workspace = true, optional = true }
+
+[dev-dependencies]
+stheno-db = { workspace = true, features = ["testing"] }
+tower = { workspace = true }

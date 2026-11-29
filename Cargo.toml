@@ -187,7 +187,7 @@ stheno-connector-space = { path = "crates/connectors/stheno-connector-space", ve
 tokio = { version = "1.54.1", features = ["full"] }
 axum = { version = "0.8", features = ["macros"] }
 tower = { version = "0.4", features = ["util"] }
-tower-http = { version = "0.5", features = ["cors", "trace", "request-id", "limit", "set-header", "timeout"] }
+tower-http = { version = "0.5", features = ["cors", "trace", "request-id", "limit", "set-header", "timeout", "fs"] }
 hyper = { version = "1.4", features = ["full"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 async-trait = "0.1"

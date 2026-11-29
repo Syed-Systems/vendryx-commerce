@@ -1,6 +1,10 @@
 //! Tenant-scoped server-rendered storefront routes.
 
 pub mod schema;
+#[cfg(feature = "renderer")]
+pub mod assets;
+#[cfg(feature = "renderer")]
+pub mod themes;
 
 use axum::{
     http::StatusCode,
