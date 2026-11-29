@@ -293,13 +293,14 @@ Status values: `todo`, `in progress (<date>)`, `blocked: <reason>`, `done (<comm
 | T1.1 | `stheno-storefront` crate skeleton, mounted in the engine | T0.1 | done (ee298fa) |
 | T1.2 | `theme.json` schema, Rust types and validator | T0.1 | done (c47732b) |
 | T1.3 | Theme loading from `STHENO_THEMES_DIR` and hashed asset serving | T1.1, T1.2 | in progress (2026-11-30) |
-| T1.4 | Token compiler and `settings` / `sections` objects | T1.2, T1.3 | todo |
-| T1.5 | Loaders and filters for home, listing and product pages | T1.1 | in progress (2026-11-30) |
-| T1.6 | Cache headers and tenant-prefixed tags on rendered pages | T1.5 | todo |
-| T1.7 | Core partials: attribution footer and the include mechanism | T1.3 | todo |
-| T1.8 | Confirm Cloudflare plan facts (owner input) and record them | — | todo |
-| T1.9 | `scripts/check-theme-pack.sh` gate, wired into CI | T1.2 | in progress (2026-11-30) |
-| T1.10 | `themes/_starter` reference theme, passing the gate | T1.4, T1.5, T1.7, T1.9 | todo |
+| T1.4 | Token compiler and `settings` / `sections` objects | T1.2, T1.3 | in progress (2026-11-30) |
+| T1.5a | Persist category membership and query published catalog pages | T1.1 | in progress (2026-11-30) |
+| T1.5 | Loaders and filters for home, listing and product pages | T1.1, T1.5a | in progress (2026-11-30) |
+| T1.6 | Cache headers and tenant-prefixed tags on rendered pages | T1.5 | in progress (2026-11-30) |
+| T1.7 | Core partials: attribution footer and the include mechanism | T1.3 | in progress (2026-11-30) |
+| T1.8 | Confirm Cloudflare plan facts (owner input) and record them | — | done (092bb59) |
+| T1.9 | `scripts/check-theme-pack.sh` gate, wired into CI | T1.2 | done (204b525) |
+| T1.10 | `themes/_starter` reference theme, passing the gate | T1.4, T1.5, T1.7, T1.9 | in progress (2026-11-30) |
 | T2.1 | Migration: per-tenant theme selection and token values | T0.1 | todo |
 | T2.2 | Admin endpoints for themes and appearance, with validation and purge | T1.2, T2.1 | todo |
 | T2.3 | Admin Appearance screen generated from `theme.json` | T2.2 | todo |
@@ -566,6 +567,14 @@ Facts every Phase 1 task relies on (verified against the code):
 - **Acceptance (tests):** `merchant_value_overrides_default`, `invalid_merchant_value_is_rejected_before_css`,
   `style_block_is_sorted_and_stable` (a snapshot string written in the test), `text_tokens_are_not_emitted_as_css`.
 - **Verify:** `cargo test -p stheno-storefront --test tokens`.
+
+#### T1.5a Published catalog paging prerequisite
+
+The existing product query paginates before the public status check, and the category
+membership write was a no-op. Add a tenant-isolated category membership relation and
+use the product module's existing collection ID. Apply publish state and membership
+in Postgres before pagination. External Admin and Store API response shapes stay frozen.
+Verify with the migrated category and collection cases in the T1.5 loader tests.
 
 #### T1.5 Loaders and filters for home, listing and product pages
 
