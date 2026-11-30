@@ -307,13 +307,13 @@ Status values: `todo`, `in progress (<date>)`, `blocked: <reason>`, `done (<comm
 | T2.4 | Durable hostname purge queue | T2.1 | done (87d0d7f) |
 | T2.5 | Shared branding and appearance authorization | — | done (6736f4c) |
 | T2.6 | Render the persisted active theme and token values | T2.1, T1.7 | done (b7263e5) |
-| T3.1 | Convert `maison-cuir` (Maison Véla) | T1.10 | todo |
-| T3.2 | Convert `hydro-vessel` (KOVA) | T1.10 | todo |
-| T3.3 | Convert `homedine-eco` (Homedine) | T1.10 | todo |
-| T3.4 | Port Default (Apple HIG baseline) from `frontend-default` | T1.10 | todo |
-| T3.5 | Port Mahal | T1.10 | todo |
-| T3.6 | Port Lustre | T1.10 | todo |
-| T3.7 | Port Matrix | T1.10 | todo |
+| T3.1 | Convert `maison-cuir` (Maison Véla) | T1.10 | done (d643b2c; screenshots pending O7) |
+| T3.2 | Convert `hydro-vessel` (KOVA) | T1.10 | done (b2b28df; screenshots pending O7) |
+| T3.3 | Convert `homedine-eco` (Homedine) | T1.10 | done (c1ddaae; screenshots pending O7) |
+| T3.4 | Port Default (Apple HIG baseline) from `frontend-default` | T1.10 | done (12200c7; screenshots pending O7) |
+| T3.5 | Port Mahal | T1.10 | done (877fb6c; screenshots pending O7) |
+| T3.6 | Port Lustre | T1.10 | done (2761863; screenshots pending O7) |
+| T3.7 | Port Matrix | T1.10 | done (f2d7166; screenshots pending O7) |
 | T4.1 | Country prefix and region resolution | T1.5 | todo |
 | T4.2 | Internal Store API client | T1.1 | todo |
 | T4.3 | Shopper session cookie, sign-in, register, sign-out | T4.2 | todo |

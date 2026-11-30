@@ -1,0 +1,15 @@
+{% if collection.pagination.has_previous or collection.pagination.has_next %}
+<nav class="mc-pagination" aria-label="Product pages">
+  {% if collection.pagination.has_previous %}
+  <a href="{{ routes.page(collection.pagination.page - 1) }}">
+    {% if sections.collection_header %}{{ sections.collection_header.settings.previous_label }}{% else %}Previous{% endif %}
+  </a>
+  {% endif %}
+  <span>Page {{ collection.pagination.page }}</span>
+  {% if collection.pagination.has_next %}
+  <a href="{{ routes.page(collection.pagination.page + 1) }}">
+    {% if sections.collection_header %}{{ sections.collection_header.settings.next_label }}{% else %}Next{% endif %}
+  </a>
+  {% endif %}
+</nav>
+{% endif %}

@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "id": "hydro-vessel",
+  "name": "KOVA",
+  "tokens": [
+    { "id": "canvas", "type": "color", "default": "#F3F6F4", "label": "Page background" },
+    { "id": "surface", "type": "color", "default": "#E8EEEA", "label": "Card surface" },
+    { "id": "surface_alt", "type": "color", "default": "#DDE5E0", "label": "Elevated surface" },
+    { "id": "ink", "type": "color", "default": "#111614", "label": "Primary text" },
+    { "id": "ink_muted", "type": "color", "default": "#48544E", "label": "Secondary text" },
+    { "id": "accent", "type": "color", "default": "#3D5740", "label": "Accent" },
+    { "id": "accent_hover", "type": "color", "default": "#314734", "label": "Accent hover" },
+    { "id": "accent_ink", "type": "color", "default": "#F3F6F4", "label": "Accent button text" },
+    { "id": "border", "type": "color", "default": "#1116141F", "label": "Subtle border" },
+    { "id": "border_strong", "type": "color", "default": "#1116143D", "label": "Strong border" },
+    { "id": "glass_bg", "type": "color", "default": "#F3F6F4D1", "label": "Header glass background" },
+    { "id": "glass_border", "type": "color", "default": "#11161424", "label": "Header glass border" },
+    { "id": "showcase_bg", "type": "color", "default": "#0C100E", "label": "Showcase background" },
+    { "id": "showcase_ink", "type": "color", "default": "#F4F6F5", "label": "Showcase text" },
+    { "id": "showcase_ink_muted", "type": "color", "default": "#F4F6F5E0", "label": "Showcase secondary text" },
+    { "id": "scrim_strong", "type": "color", "default": "#0A0E0CD6", "label": "Overlay scrim bottom" },
+    { "id": "scrim_mid", "type": "color", "default": "#0A0E0C57", "label": "Overlay scrim middle" },
+    { "id": "scrim_soft", "type": "color", "default": "#0A0E0C14", "label": "Overlay scrim top" },
+    { "id": "grain_dot", "type": "color", "default": "#80808080", "label": "Atmospheric grain tint" },
+    { "id": "shadow_hero", "type": "color", "default": "#0C100E29", "label": "Hero frame shadow" },
+    { "id": "dark_canvas", "type": "color", "default": "#0C100E", "label": "Dark mode background" },
+    { "id": "dark_surface", "type": "color", "default": "#141A17", "label": "Dark mode card surface" },
+    { "id": "dark_surface_alt", "type": "color", "default": "#1B221E", "label": "Dark mode elevated surface" },
+    { "id": "dark_ink", "type": "color", "default": "#EFF3F1", "label": "Dark mode primary text" },
+    { "id": "dark_ink_muted", "type": "color", "default": "#98A49E", "label": "Dark mode secondary text" },
+    { "id": "dark_border", "type": "color", "default": "#EFF3F11F", "label": "Dark mode subtle border" },
+    { "id": "dark_border_strong", "type": "color", "default": "#EFF3F13D", "label": "Dark mode strong border" },
+    { "id": "dark_accent", "type": "color", "default": "#48634B", "label": "Dark mode accent" },
+    { "id": "dark_accent_hover", "type": "color", "default": "#56765A", "label": "Dark mode accent hover" },
+    { "id": "dark_accent_ink", "type": "color", "default": "#F4F6F5", "label": "Dark mode accent text" },
+    { "id": "dark_glass_bg", "type": "color", "default": "#121815C7", "label": "Dark mode glass background" },
+    { "id": "dark_glass_border", "type": "color", "default": "#EFF3F129", "label": "Dark mode glass border" },
+    { "id": "dark_shadow_hero", "type": "color", "default": "#00000094", "label": "Dark mode hero shadow" },
+    { "id": "dark_shadow_inset", "type": "color", "default": "#0C100E59", "label": "Dark mode hero inset shadow" },
+    { "id": "font_body", "type": "font", "options": ["inter", "geist", "plus_jakarta_sans", "roboto", "noto_sans_bengali"], "default": "inter", "label": "Body font" },
+    { "id": "font_heading", "type": "font", "options": ["geist", "inter", "plus_jakarta_sans", "roboto"], "default": "geist", "label": "Heading font" },
+    { "id": "radius_card", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 12, "label": "Card corners" },
+    { "id": "radius_hero_frame", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 20, "label": "Hero frame corners" },
+    { "id": "radius_button", "type": "range", "min": 0, "max": 999, "unit": "px", "default": 999, "label": "Button corners" },
+    { "id": "radius_pill", "type": "range", "min": 0, "max": 999, "unit": "px", "default": 999, "label": "Badge and dot corners" },
+    { "id": "space_unit", "type": "range", "min": 4, "max": 16, "unit": "px", "default": 8, "label": "Spacing unit" },
+    { "id": "card_style", "type": "select", "options": ["soft", "outlined"], "default": "soft", "label": "Product card style" },
+    { "id": "grid_columns", "type": "range", "min": 2, "max": 5, "default": 3, "label": "Products per row" },
+    { "id": "image_aspect", "type": "select", "options": ["portrait", "square"], "default": "portrait", "label": "Product image shape" },
+    { "id": "enable_mode_toggle", "type": "boolean", "default": true, "label": "Show light and dark toggle" },
+    { "id": "footer_note", "type": "text", "max_length": 120, "default": "Built for altitude.", "label": "Footer tagline" }
+  ],
+  "sections": {
+    "index": [
+      {
+        "type": "hero",
+        "settings": [
+          { "id": "heading", "type": "text", "max_length": 80, "default": "Built for altitude.", "label": "Heading" },
+          { "id": "subheading", "type": "text", "max_length": 220, "default": "A copper-lined 18/8 stainless vessel built for long ridge days and everyday commutes—keeping drinks glacial cold or steaming without ever sweating in your bag.", "label": "Description" },
+          { "id": "image", "type": "image", "label": "Hero image" },
+          { "id": "cta_label", "type": "text", "max_length": 24, "default": "Shop Flask", "label": "Primary button label" },
+          { "id": "secondary_cta_label", "type": "text", "max_length": 24, "default": "Explore", "label": "Secondary button label" }
+        ]
+      },
+      {
+        "type": "showcase",
+        "settings": [
+          { "id": "show", "type": "boolean", "default": true, "label": "Show environmental showcase" },
+          { "id": "heading", "type": "text", "max_length": 80, "default": "Made for the Outside", "label": "Showcase heading" },
+          { "id": "subheading", "type": "text", "max_length": 180, "default": "Zero condensation from mist-veiled trails to everyday city commutes.", "label": "Showcase description" },
+          { "id": "image", "type": "image", "label": "Showcase image" }
+        ]
+      },
+      {
+        "type": "craft",
+        "settings": [
+          { "id": "show", "type": "boolean", "default": true, "label": "Show engineering grid" },
+          { "id": "heading", "type": "text", "max_length": 80, "default": "Engineered down to the collar.", "label": "Section heading" },
+          { "id": "tile_one_title", "type": "text", "max_length": 60, "default": "Powder-Coat Armor", "label": "Primary tile title" },
+          { "id": "tile_one_sub", "type": "text", "max_length": 160, "default": "Micro-textured mineral finish engineered for wet grip and rock-proof durability.", "label": "Primary tile description" },
+          { "id": "tile_one_image", "type": "image", "label": "Primary tile image" },
+          { "id": "tile_two_title", "type": "text", "max_length": 60, "default": "Throw-In-Bag Seal", "label": "Secondary tile title" },
+          { "id": "tile_two_sub", "type": "text", "max_length": 160, "default": "Food-grade silicone gasket engineered for leakproof everyday carry.", "label": "Secondary tile description" },
+          { "id": "tile_two_image", "type": "image", "label": "Secondary tile image" },
+          { "id": "tile_three_title", "type": "text", "max_length": 60, "default": "Double-wall vacuum shield.", "label": "Wireframe tile title" },
+          { "id": "tile_three_sub", "type": "text", "max_length": 160, "default": "Copper-lined vacuum chamber with electropolished interior.", "label": "Wireframe tile description" },
+          { "id": "tile_three_badge", "type": "text", "max_length": 40, "default": "18/8 Pro-Grade Steel", "label": "Wireframe tile badge" }
+        ]
+      },
+      {
+        "type": "featured_collection",
+        "settings": [
+          { "id": "heading", "type": "text", "max_length": 80, "default": "Configure Your Vessel", "label": "Collection heading" },
+          { "id": "subheading", "type": "text", "max_length": 180, "default": "Explore our catalog of insulated vessels and everyday carry.", "label": "Collection description" },
+          { "id": "cta_label", "type": "text", "max_length": 24, "default": "View all", "label": "View all link label" }
+        ]
+      }
+    ]
+  }
+}

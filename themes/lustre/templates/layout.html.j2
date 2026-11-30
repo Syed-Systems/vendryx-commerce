@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="{{ store.locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title }} · {% endif %}{{ store.name }}</title>
+  <meta name="description" content="{{ page.description }}">
+  {% if page.canonical %}<link rel="canonical" href="{{ page.canonical }}">{% endif %}
+  <link rel="stylesheet" href="{{ "theme.css" | asset_url }}">
+  <style>{{ theme_styles }}</style>
+</head>
+<body>
+  {% if settings.announcement_text %}
+  <a class="site-announcement" href="{{ routes.listing }}">{{ settings.announcement_text }}</a>
+  {% endif %}
+  <div class="site-header-wrap">
+    <header class="site-header">
+      <a class="site-brand" href="{{ routes.home }}">
+        {% if store.logo %}<img src="{{ store.logo }}" alt="">{% endif %}
+        <span>{{ store.name }}</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="{{ routes.home }}">Home</a>
+        <a href="{{ routes.listing }}">Shop</a>
+      </nav>
+    </header>
+  </div>
+  {% block content %}{% endblock %}
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__top">
+        <div>
+          <a class="site-footer__brand" href="{{ routes.home }}">{{ store.name }}</a>
+          {% if settings.footer_tagline %}
+          <p class="site-footer__tagline">{{ settings.footer_tagline }}</p>
+          {% endif %}
+        </div>
+        <nav class="site-footer__nav" aria-label="Footer navigation">
+          <a href="{{ routes.home }}">Home</a>
+          <a href="{{ routes.listing }}">All Pieces</a>
+        </nav>
+      </div>
+      <div class="site-footer__bottom">
+        <span>{{ store.name }}</span>
+        {% include "core/attribution.html.j2" %}
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

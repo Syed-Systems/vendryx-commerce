@@ -1,0 +1,15 @@
+{% if product.variants %}
+  {% set price_variant = product.variants[0] %}
+  {% if price_variant.calculated_price %}
+  <div class="product-card__price-group">
+    {% if price_variant.calculated_price.calculated_price and price_variant.calculated_price.calculated_price.price_list_type == "sale" and price_variant.calculated_price.original_amount != price_variant.calculated_price.calculated_amount %}
+    <span class="price-original">{{ price_variant.calculated_price.original_amount | money(price_variant.calculated_price.currency_code) }}</span>
+    {% endif %}
+    <p class="product-card__price">{{ price_variant.calculated_price.calculated_amount | money(price_variant.calculated_price.currency_code) }}</p>
+  </div>
+  {% else %}
+  <p class="product-card__price">Unavailable</p>
+  {% endif %}
+{% else %}
+<p class="product-card__price">Unavailable</p>
+{% endif %}

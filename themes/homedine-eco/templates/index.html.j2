@@ -1,0 +1,213 @@
+{% extends "layout.html.j2" %}
+{% block content %}
+<main class="hd-shell hd-main">
+  <section class="hd-hero" aria-label="{{ store.name }} showcase">
+    <div class="hd-hero__media">
+      {% if sections.hero.settings.image %}
+      <img src="{{ sections.hero.settings.image | image_url(1280) }}" alt="{{ sections.hero.settings.heading_prefix }} {{ sections.hero.settings.heading_accent }}">
+      {% else %}
+      <div class="hd-hero__art" aria-hidden="true"></div>
+      {% endif %}
+      <div class="hd-hero__scrim" aria-hidden="true"></div>
+    </div>
+
+    <div class="hd-hero__content">
+      <div class="hd-hero__copy">
+        <h1 class="hd-hero__title">
+          <span>{{ sections.hero.settings.heading_prefix }}</span><br>
+          <span class="hd-editorial">{{ sections.hero.settings.heading_accent }}</span>
+          <span>{{ sections.hero.settings.heading_suffix }}</span>
+        </h1>
+        <p class="hd-hero__desc">{{ sections.hero.settings.subheading }}</p>
+        <a class="hd-btn hd-btn--cream" href="{{ routes.listing }}">
+          <span>{{ sections.hero.settings.cta_label }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+
+      {% if sections.hero.settings.show_badge %}
+      <aside class="hd-hero__badge" aria-label="Material highlight">
+        <p class="hd-hero__badge-lines">
+          {{ sections.hero.settings.badge_line_1 }}<br>
+          {{ sections.hero.settings.badge_line_2 }}<br>
+          {{ sections.hero.settings.badge_line_3 }}
+        </p>
+        <p class="hd-hero__badge-caption">{{ sections.hero.settings.badge_caption }}</p>
+      </aside>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if collection.products %}
+  <section id="bestsellers" class="hd-section" aria-labelledby="bestsellers-heading">
+    <header class="hd-section-head">
+      <div>
+        <h2 id="bestsellers-heading" class="hd-section-title">
+          <span class="hd-editorial">{{ sections.catalog.settings.heading_accent }}</span>
+          <span>{{ sections.catalog.settings.heading_plain }}</span>
+        </h2>
+      </div>
+      <div class="hd-section-controls">
+        <a class="hd-btn hd-btn--soft" href="{{ routes.listing }}">{{ sections.catalog.settings.view_all_label }}</a>
+        <button type="button" class="hd-circle-btn" data-carousel-prev aria-label="Previous products">&larr;</button>
+        <button type="button" class="hd-circle-btn" data-carousel-next aria-label="Next products">&rarr;</button>
+      </div>
+    </header>
+
+    <div class="hd-product-grid" data-catalog-grid data-page-size="{{ settings.grid_columns }}">
+      {% for product in collection.products %}
+      {% include "partials/product-card.html.j2" %}
+      {% endfor %}
+    </div>
+
+    <div class="hd-empty-state" data-empty-state hidden>
+      <h3>{{ sections.catalog.settings.empty_heading }}</h3>
+      <p>{{ sections.catalog.settings.empty_body }}</p>
+      <button type="button" class="hd-btn hd-btn--forest" data-search-reset>{{ sections.catalog.settings.reset_label }}</button>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if sections.manifesto.settings.show %}
+  <section id="about" class="hd-section" aria-label="Craftsmanship and materials">
+    <div class="hd-manifesto-banner">
+      <div class="hd-manifesto-banner__media">
+        {% if sections.manifesto.settings.image %}
+        <img src="{{ sections.manifesto.settings.image | image_url(1280) }}" alt="{{ store.name }}" loading="lazy">
+        {% else %}
+        <div class="hd-hero__art" aria-hidden="true"></div>
+        {% endif %}
+        <div class="hd-manifesto-banner__scrim" aria-hidden="true"></div>
+      </div>
+      <p class="hd-manifesto-banner__copy">
+        {{ sections.manifesto.settings.statement_prefix }}
+        <span class="hd-editorial">{{ sections.manifesto.settings.statement_italic_1 }}</span>
+        {{ sections.manifesto.settings.statement_middle }}
+        <span class="hd-editorial">{{ sections.manifesto.settings.statement_italic_2 }}</span>
+        {{ sections.manifesto.settings.statement_suffix }}
+      </p>
+    </div>
+
+    <div class="hd-pillars">
+      <article class="hd-pillar">
+        <span class="hd-pillar__mark" aria-hidden="true">01</span>
+        <div>
+          <p class="hd-pillar__title">
+            <span class="hd-editorial">{{ sections.manifesto.settings.pillar_1_accent }}</span>
+            <span>{{ sections.manifesto.settings.pillar_1_title }}</span>
+          </p>
+          <p class="hd-pillar__detail">{{ sections.manifesto.settings.pillar_1_detail }}</p>
+        </div>
+      </article>
+
+      <article class="hd-pillar hd-pillar--pill">
+        <span class="hd-pillar__mark" aria-hidden="true">02</span>
+        <div>
+          <p class="hd-pillar__title">
+            <span class="hd-editorial">{{ sections.manifesto.settings.pillar_2_accent }}</span>
+            <span>{{ sections.manifesto.settings.pillar_2_title }}</span>
+          </p>
+          <p class="hd-pillar__detail">{{ sections.manifesto.settings.pillar_2_detail }}</p>
+        </div>
+      </article>
+
+      <article class="hd-pillar">
+        <span class="hd-pillar__mark" aria-hidden="true">03</span>
+        <div>
+          <p class="hd-pillar__title">
+            <span class="hd-editorial">{{ sections.manifesto.settings.pillar_3_accent }}</span>
+            <span>{{ sections.manifesto.settings.pillar_3_title }}</span>
+          </p>
+          <p class="hd-pillar__detail">{{ sections.manifesto.settings.pillar_3_detail }}</p>
+        </div>
+      </article>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if sections.editorial.settings.show %}
+  <section id="spotlights" class="hd-section hd-spotlights" aria-label="Featured seasonal stories">
+    <article class="hd-spotlight">
+      <div class="hd-spotlight__copy">
+        <h2>
+          <span>{{ sections.editorial.settings.row1_heading_plain }}</span>
+          <span class="hd-editorial">{{ sections.editorial.settings.row1_heading_italic }}</span>
+        </h2>
+        <p>{{ sections.editorial.settings.row1_body }}</p>
+        <a class="hd-btn hd-btn--forest" href="{{ routes.listing }}">
+          <span>{{ sections.editorial.settings.row1_cta }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+      <div class="hd-spotlight__media">
+        {% if sections.editorial.settings.row1_image %}
+        <img src="{{ sections.editorial.settings.row1_image | image_url(960) }}" alt="{{ sections.editorial.settings.row1_heading_plain }} {{ sections.editorial.settings.row1_heading_italic }}" loading="lazy">
+        {% else %}
+        <div class="hd-spotlight__art" aria-hidden="true"></div>
+        {% endif %}
+      </div>
+    </article>
+
+    <article class="hd-spotlight hd-spotlight--reverse">
+      <div class="hd-spotlight__copy">
+        <h2>
+          <span>{{ sections.editorial.settings.row2_heading_plain }}</span>
+          <span class="hd-editorial">{{ sections.editorial.settings.row2_heading_italic }}</span>
+        </h2>
+        <p>{{ sections.editorial.settings.row2_body }}</p>
+        <a class="hd-btn hd-btn--forest" href="{{ routes.listing }}">
+          <span>{{ sections.editorial.settings.row2_cta }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+      <div class="hd-spotlight__media">
+        {% if sections.editorial.settings.row2_image %}
+        <img src="{{ sections.editorial.settings.row2_image | image_url(960) }}" alt="{{ sections.editorial.settings.row2_heading_plain }} {{ sections.editorial.settings.row2_heading_italic }}" loading="lazy">
+        {% else %}
+        <div class="hd-spotlight__art" aria-hidden="true"></div>
+        {% endif %}
+      </div>
+    </article>
+  </section>
+  {% endif %}
+
+  {% if sections.closing.settings.show %}
+  <section class="hd-closing" aria-label="Sustainability commitment">
+    <div class="hd-collage">
+      <div class="hd-collage__item hd-collage__item--left">
+        {% if sections.closing.settings.image_left %}
+        <img src="{{ sections.closing.settings.image_left | image_url(640) }}" alt="{{ store.name }}" loading="lazy">
+        {% else %}
+        <div class="hd-collage__art" aria-hidden="true"></div>
+        {% endif %}
+      </div>
+      <div class="hd-collage__item hd-collage__item--center">
+        {% if sections.closing.settings.image_center %}
+        <img src="{{ sections.closing.settings.image_center | image_url(640) }}" alt="{{ store.name }}" loading="lazy">
+        {% else %}
+        <div class="hd-collage__art" aria-hidden="true"></div>
+        {% endif %}
+      </div>
+      <div class="hd-collage__item hd-collage__item--right">
+        {% if sections.closing.settings.image_right %}
+        <img src="{{ sections.closing.settings.image_right | image_url(640) }}" alt="{{ store.name }}" loading="lazy">
+        {% else %}
+        <div class="hd-collage__art" aria-hidden="true"></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <p class="hd-closing__statement">
+      {{ sections.closing.settings.statement_prefix }}
+      <span class="hd-editorial">{{ sections.closing.settings.statement_italic_1 }}</span>
+      {{ sections.closing.settings.statement_middle_1 }}
+      <span class="hd-editorial">{{ sections.closing.settings.statement_italic_2 }}</span>
+      {{ sections.closing.settings.statement_middle_2 }}
+      <span class="hd-editorial hd-closing__accent">{{ sections.closing.settings.statement_italic_3 }}</span>
+    </p>
+  </section>
+  {% endif %}
+</main>
+
+{% include "partials/quick-view.html.j2" %}
+{% endblock %}

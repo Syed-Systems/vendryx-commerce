@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="{{ store.locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title }} · {% endif %}{{ store.name }}</title>
+  <meta name="description" content="{{ page.description }}">
+  {% if page.canonical %}<link rel="canonical" href="{{ page.canonical }}">{% endif %}
+  <link rel="stylesheet" href="{{ "theme.css" | asset_url }}">
+  <style>{{ theme_styles }}</style>
+</head>
+<body>
+  <header class="mc-header" data-header-style="{{ settings.header_style }}">
+    <div class="mc-container mc-header__inner">
+      <a class="mc-brand mc-pressable" href="{{ routes.home }}">
+        {% if store.logo %}<img src="{{ store.logo }}" alt="">{% endif %}
+        <span>{{ store.name }}</span>
+      </a>
+      <nav class="mc-nav" aria-label="Primary">
+        {% if settings.show_nav_anchors %}
+        <a class="mc-nav__link" href="{{ routes.home }}#showcase">{{ settings.nav_showcase_label }}</a>
+        <a class="mc-nav__link" href="{{ routes.home }}#collection">{{ settings.nav_collection_label }}</a>
+        <a class="mc-nav__link" href="{{ routes.home }}#patina">{{ settings.nav_patina_label }}</a>
+        <a class="mc-nav__link" href="{{ routes.home }}#craft">{{ settings.nav_atelier_label }}</a>
+        {% endif %}
+        <a class="mc-nav__link" href="{{ routes.listing }}">{{ settings.nav_shop_label }}</a>
+      </nav>
+      <button type="button" class="mc-bag-trigger" data-mc-bag-trigger aria-label="{{ settings.bag_label }}">
+        <svg class="mc-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+          <path d="M5 8.5h14l-.9 11.5H5.9L5 8.5Z" />
+          <path d="M8.5 8.5V6.8a3.5 3.5 0 0 1 7 0v1.7" />
+        </svg>
+        <span>{{ settings.bag_label }} (<span data-mc-bag-count>0</span>)</span>
+      </button>
+    </div>
+  </header>
+
+  {% block content %}{% endblock %}
+
+  <footer class="mc-footer">
+    <div class="mc-container mc-footer__inner">
+      <div>
+        <p class="mc-footer__brand">{{ store.name }}</p>
+        <p class="mc-footer__note">{{ settings.footer_note }}</p>
+      </div>
+      <div class="mc-footer__links">
+        <a href="{{ routes.home }}#showcase">{{ settings.footer_link_showcase }}</a>
+        <a href="{{ routes.home }}#collection">{{ settings.footer_link_collection }}</a>
+        <a href="{{ routes.home }}#patina">{{ settings.footer_link_patina }}</a>
+        <a href="{{ routes.listing }}">{{ settings.footer_link_shop }}</a>
+      </div>
+    </div>
+    <div class="mc-container mc-footer__attribution">
+      {% include "core/attribution.html.j2" %}
+    </div>
+  </footer>
+
+  {% include "partials/bag-drawer.html.j2" %}
+
+  <script src="{{ "islands/maison-cuir.js" | asset_url }}" defer></script>
+</body>
+</html>

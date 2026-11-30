@@ -1,0 +1,57 @@
+{% extends "layout.html.j2" %}
+{% block content %}
+<main class="page-shell">
+  <p class="eyebrow"><a href="{{ routes.listing }}">Shop</a></p>
+  <article class="product-detail">
+    <div class="product-detail__media">
+      {% if product.thumbnail %}
+      <img src="{{ product.thumbnail | image_url(960) }}" alt="{{ product.title }}">
+      {% else %}
+      <div class="product-detail__placeholder" aria-hidden="true"></div>
+      {% endif %}
+    </div>
+    <div class="product-detail__info">
+      <p class="eyebrow">{{ store.name }}</p>
+      <h1>{{ product.title }}</h1>
+      {% if product.description %}<p class="product-detail__description">{{ product.description }}</p>{% endif %}
+      {% if product.options %}
+      <div class="product-options">
+        {% for option in product.options %}
+        <div class="product-option">
+          <span class="product-option__title">{{ option.title }}</span>
+          {% if option.values %}
+          <ul class="product-option__values">
+            {% for val in option.values %}
+            <li>{{ val.value }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if product.variants %}
+      <ul class="variant-list">
+        {% for variant in product.variants %}
+        <li>
+          <span>{{ variant.title }}</span>
+          {% if variant.calculated_price %}
+          <span class="variant-price">
+            {% if variant.calculated_price.calculated_price and variant.calculated_price.calculated_price.price_list_type == "sale" and variant.calculated_price.original_amount %}
+            <span class="price-original">{{ variant.calculated_price.original_amount | money(variant.calculated_price.currency_code) }}</span>
+            {% endif %}
+            <span class="{% if variant.calculated_price.calculated_price and variant.calculated_price.calculated_price.price_list_type == 'sale' %}price-sale{% endif %}">{{ variant.calculated_price.calculated_amount | money(variant.calculated_price.currency_code) }}</span>
+          </span>
+          {% else %}
+          <span class="variant-price">Unavailable</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="variant-price">Unavailable</p>
+      {% endif %}
+    </div>
+  </article>
+</main>
+{% endblock %}

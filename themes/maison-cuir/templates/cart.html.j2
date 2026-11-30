@@ -1,0 +1,14 @@
+{% extends "layout.html.j2" %}
+{% block content %}
+<main class="mc-inner-main">
+  <div class="mc-container mc-page-placeholder">
+    <p class="mc-eyebrow">{{ store.name }}</p>
+    <h1 class="mc-section-title">{{ sections.cart_page.settings.heading }}</h1>
+    <div class="mc-sheet-empty">
+      <p class="mc-sheet-empty__heading">{{ sections.cart_page.settings.empty_heading }}</p>
+      <p class="mc-sheet-empty__sub">{{ sections.cart_page.settings.empty_subcopy }}</p>
+      <a class="mc-primary-action" href="{{ routes.listing }}">{{ sections.cart_page.settings.browse_cta }}</a>
+    </div>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "lustre",
+  "name": "Lustre",
+  "tokens": [
+    { "id": "canvas", "type": "color", "default": "#000000", "label": "Page background" },
+    { "id": "surface", "type": "color", "default": "#0A0A0A", "label": "Card surface" },
+    { "id": "primary", "type": "color", "default": "#050505", "label": "Hero base" },
+    { "id": "ink", "type": "color", "default": "#FAFAFA", "label": "Primary text" },
+    { "id": "ink_muted", "type": "color", "default": "#A3A3A3", "label": "Secondary text" },
+    { "id": "accent", "type": "color", "default": "#E5E5E5", "label": "Accent" },
+    { "id": "on_accent", "type": "color", "default": "#050505", "label": "Text on accent" },
+    { "id": "on_primary_muted", "type": "color", "default": "#C2C2C2", "label": "Muted hero text" },
+    { "id": "hairline", "type": "color", "default": "#FAFAFA2E", "label": "Hairline border" },
+    { "id": "chrome_bg", "type": "color", "default": "#000000C7", "label": "Header background" },
+    { "id": "scrim", "type": "color", "default": "#000000B8", "label": "Hero scrim" },
+    { "id": "font_body", "type": "font", "options": ["inter", "geist", "roboto"], "default": "inter", "label": "Body font" },
+    { "id": "font_heading", "type": "font", "options": ["cinzel", "playfair", "inter"], "default": "cinzel", "label": "Heading font" },
+    { "id": "font_mono", "type": "font", "options": ["inter", "geist", "roboto"], "default": "inter", "label": "Technical label font" },
+    { "id": "radius_card", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 0, "label": "Card corners" },
+    { "id": "radius_button", "type": "range", "min": 0, "max": 24, "unit": "px", "default": 0, "label": "Button corners" },
+    { "id": "space_unit", "type": "range", "min": 4, "max": 16, "unit": "px", "default": 8, "label": "Spacing unit" },
+    { "id": "card_style", "type": "select", "options": ["editorial", "outlined", "soft"], "default": "editorial", "label": "Product card style" },
+    { "id": "grid_columns", "type": "range", "min": 2, "max": 5, "default": 4, "label": "Products per row" },
+    { "id": "image_aspect", "type": "select", "options": ["portrait", "square"], "default": "portrait", "label": "Product image shape" },
+    { "id": "grayscale_cards", "type": "boolean", "default": true, "label": "Monochrome product cards until hover" },
+    { "id": "announcement_text", "type": "text", "max_length": 80, "default": "New season — Monochrome Atelier", "label": "Announcement bar text" },
+    { "id": "footer_tagline", "type": "text", "max_length": 140, "default": "Architectural silhouettes, refined fabrications, and sharp monochrome contrast.", "label": "Footer tagline" }
+  ],
+  "sections": {
+    "index": [
+      {
+        "type": "hero",
+        "settings": [
+          { "id": "eyebrow", "type": "text", "max_length": 60, "default": "Vol. 04 — The Fall Collection", "label": "Hero eyebrow" },
+          { "id": "heading", "type": "text", "max_length": 80, "default": "Studios", "label": "Hero subtitle" },
+          { "id": "image", "type": "image", "label": "Hero image" },
+          { "id": "cta_label", "type": "text", "max_length": 32, "default": "Shop Collection", "label": "Primary CTA label" },
+          { "id": "secondary_cta_label", "type": "text", "max_length": 32, "default": "View Campaign", "label": "Secondary CTA label" }
+        ]
+      },
+      {
+        "type": "featured",
+        "settings": [
+          { "id": "eyebrow", "type": "text", "max_length": 40, "default": "Featured Capsule", "label": "Section eyebrow" },
+          { "id": "heading", "type": "text", "max_length": 60, "default": "New Arrivals", "label": "Section heading" },
+          { "id": "cta_label", "type": "text", "max_length": 32, "default": "Explore Capsule", "label": "Section link label" }
+        ]
+      }
+    ],
+    "collection": [
+      {
+        "type": "collection_header",
+        "settings": [
+          { "id": "eyebrow", "type": "text", "max_length": 60, "default": "The Complete Atelier Collection", "label": "Collection eyebrow" },
+          { "id": "empty_message", "type": "text", "max_length": 120, "default": "Nothing to show here yet.", "label": "Empty state message" }
+        ]
+      }
+    ],
+    "product": [
+      {
+        "type": "product_detail",
+        "settings": [
+          { "id": "fallback_collection_label", "type": "text", "max_length": 40, "default": "Atelier Collection", "label": "Default collection label" },
+          { "id": "variants_heading", "type": "text", "max_length": 40, "default": "Available Editions", "label": "Variants heading" }
+        ]
+      }
+    ]
+  }
+}

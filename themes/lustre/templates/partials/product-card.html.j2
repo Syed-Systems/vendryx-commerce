@@ -1,0 +1,17 @@
+<article class="product-card" data-card-style="{{ settings.card_style }}" data-image-aspect="{{ settings.image_aspect }}" data-grayscale-cards="{{ settings.grayscale_cards }}">
+  <a class="product-card__link" href="{{ routes.product(product.handle) }}">
+    <div class="product-card__media">
+      {% if product.thumbnail %}
+      <img src="{{ product.thumbnail | image_url(640) }}" alt="{{ product.title }}">
+      {% else %}
+      <div class="product-media-placeholder" aria-hidden="true"></div>
+      {% endif %}
+    </div>
+    <div class="product-card__body">
+      <div class="product-card__row">
+        <h2>{{ product.title }}</h2>
+        {% include "partials/price.html.j2" %}
+      </div>
+    </div>
+  </a>
+</article>

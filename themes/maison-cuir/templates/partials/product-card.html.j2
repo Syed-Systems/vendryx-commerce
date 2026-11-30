@@ -1,0 +1,36 @@
+<article class="mc-product-card" data-card-style="{{ settings.card_style }}" data-image-aspect="{{ settings.image_aspect }}">
+  <a class="mc-product-card__media-link" href="{{ routes.product(product.handle) }}">
+    <div class="mc-product-card__media">
+      {% if product.thumbnail %}
+      <img src="{{ product.thumbnail | image_url(640) }}" alt="{{ product.title }}">
+      {% else %}
+      <div class="mc-product-media-placeholder" aria-hidden="true"></div>
+      {% endif %}
+    </div>
+  </a>
+
+  <div class="mc-product-card__body">
+    <div class="mc-product-card__row">
+      <h3 class="mc-product-card__title">
+        <a href="{{ routes.product(product.handle) }}">{{ product.title }}</a>
+      </h3>
+      {% include "partials/price.html.j2" %}
+    </div>
+
+    {% if product.subtitle %}
+    <p class="mc-product-card__subtitle">{{ product.subtitle }}</p>
+    {% endif %}
+
+    <div class="mc-product-card__actions">
+      <a class="mc-pill-link" href="{{ routes.product(product.handle) }}">
+        {% if sections.featured_collection %}
+          {{ sections.featured_collection.settings.card_cta_label }}
+        {% elif sections.collection_header %}
+          {{ sections.collection_header.settings.card_cta_label }}
+        {% else %}
+          {{ settings.nav_shop_label }}
+        {% endif %}
+      </a>
+    </div>
+  </div>
+</article>

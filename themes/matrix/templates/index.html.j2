@@ -1,0 +1,45 @@
+{% extends "layout.html.j2" %}
+{% block content %}
+<main class="page-shell">
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero__copy">
+      {% if sections.hero.settings.eyebrow %}
+      <p class="hero__status">{{ sections.hero.settings.eyebrow }}</p>
+      {% endif %}
+      <h1 id="hero-heading">{{ sections.hero.settings.heading }}</h1>
+      {% if sections.hero.settings.subheading %}
+      <p class="hero__description">{{ sections.hero.settings.subheading }}</p>
+      {% endif %}
+      <a class="button" href="{{ routes.listing }}">{{ sections.hero.settings.cta_label }}</a>
+    </div>
+    <div class="hero__media">
+      {% if sections.hero.settings.image %}
+      <img src="{{ sections.hero.settings.image | image_url(1280) }}" alt="{{ sections.hero.settings.heading }}">
+      {% else %}
+      <div class="hero__art" aria-hidden="true"><span class="hero__art-shape"></span></div>
+      {% endif %}
+    </div>
+  </section>
+  {% if collection.products %}
+  <section aria-labelledby="featured-products">
+    <header class="section-heading">
+      <div>
+        {% if sections.featured.settings.eyebrow %}
+        <p class="eyebrow">{{ sections.featured.settings.eyebrow }}</p>
+        {% endif %}
+        <h2 id="featured-products">{{ sections.featured.settings.heading }}</h2>
+      </div>
+      <a class="section-heading__action" href="{{ routes.listing }}">
+        <span>{{ sections.featured.settings.view_all_label }}</span>
+        <span aria-hidden="true">-&gt;</span>
+      </a>
+    </header>
+    <div class="product-grid">
+      {% for product in collection.products %}
+      {% include "partials/product-card.html.j2" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

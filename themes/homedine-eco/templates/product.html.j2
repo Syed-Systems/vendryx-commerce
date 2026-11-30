@@ -1,0 +1,100 @@
+{% extends "layout.html.j2" %}
+{% block content %}
+{% set initial_variant = product.variants[0] if product.variants else none %}
+<main class="hd-shell hd-main">
+  <p class="hd-breadcrumb">
+    <a href="{{ routes.listing }}">&larr; {{ sections.detail.settings.breadcrumb_label }}</a>
+  </p>
+
+  <article class="hd-product-detail">
+    <div>
+      <div class="hd-product-detail__media">
+        {% if product.thumbnail %}
+        <img src="{{ product.thumbnail | image_url(960) }}" alt="{{ product.title }}" data-gallery-main>
+        {% else %}
+        <div class="hd-product-detail__placeholder" aria-hidden="true">{{ product.title }}</div>
+        {% endif %}
+      </div>
+
+      {% if product.images %}
+      <div class="hd-product-detail__thumbs" role="group" aria-label="Product gallery">
+        {% if product.thumbnail %}
+        <button
+          type="button"
+          class="hd-thumb-btn"
+          data-gallery-thumb
+          data-image-src="{{ product.thumbnail | image_url(960) }}"
+          aria-pressed="true"
+          aria-label="{{ product.title }} primary view"
+        >
+          <img src="{{ product.thumbnail | image_url(160) }}" alt="">
+        </button>
+        {% endif %}
+        {% for image in product.images %}
+        {% if image.url %}
+        <button
+          type="button"
+          class="hd-thumb-btn"
+          data-gallery-thumb
+          data-image-src="{{ image.url | image_url(960) }}"
+          aria-pressed="false"
+          aria-label="{{ product.title }} view {{ loop.index }}"
+        >
+          <img src="{{ image.url | image_url(160) }}" alt="">
+        </button>
+        {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="hd-product-detail__info">
+      <p class="hd-eyebrow">{{ store.name }}</p>
+      <h1>{{ product.title }}</h1>
+
+      {% if initial_variant and initial_variant.calculated_price %}
+      <p class="hd-product-detail__price" data-active-price>
+        {{ initial_variant.calculated_price.calculated_amount | money(initial_variant.calculated_price.currency_code) }}
+      </p>
+      {% else %}
+      <p class="hd-product-detail__price hd-price--muted" data-active-price>{{ sections.detail.settings.unavailable_label }}</p>
+      {% endif %}
+
+      {% if product.description %}
+      <p class="hd-product-detail__desc">{{ product.description }}</p>
+      {% endif %}
+
+      {% if product.variants %}
+      <p class="hd-variants-label">{{ sections.detail.settings.variants_heading }}</p>
+      <div class="hd-variant-pills" role="group" aria-label="{{ sections.detail.settings.variants_heading }}">
+        {% for variant in product.variants %}
+        {% set v_price = variant.calculated_price.calculated_amount | money(variant.calculated_price.currency_code) if variant.calculated_price else sections.detail.settings.unavailable_label %}
+        <button
+          type="button"
+          class="hd-variant-pill"
+          data-variant-pill
+          data-price-formatted="{{ v_price }}"
+          aria-pressed="{{ 'true' if loop.first else 'false' }}"
+        >
+          {{ variant.title }}
+        </button>
+        {% endfor %}
+      </div>
+
+      <ul class="hd-variant-table">
+        {% for variant in product.variants %}
+        <li>
+          <span>{{ variant.title }}</span>
+          {% if variant.calculated_price %}
+          <span class="hd-price">{{ variant.calculated_price.calculated_amount | money(variant.calculated_price.currency_code) }}</span>
+          {% else %}
+          <span class="hd-price hd-price--muted">{{ sections.detail.settings.unavailable_label }}</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+  </article>
+</main>
+{% endblock %}

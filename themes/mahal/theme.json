@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "mahal",
+  "name": "Mahal",
+  "tokens": [
+    { "id": "canvas", "type": "color", "default": "#FAFAF8", "label": "Page background" },
+    { "id": "ink", "type": "color", "default": "#2C1E16", "label": "Primary text" },
+    { "id": "ink_muted", "type": "color", "default": "#8C6A5D", "label": "Warm clay accent" },
+    { "id": "accent", "type": "color", "default": "#D4AF37", "label": "Gold accent" },
+    { "id": "surface", "type": "color", "default": "#FFFFFF", "label": "Card surface" },
+    { "id": "primary", "type": "color", "default": "#1A0F14", "label": "Deep heritage band" },
+    { "id": "on_primary", "type": "color", "default": "#F8EFE4", "label": "Text on heritage band" },
+    { "id": "on_primary_muted", "type": "color", "default": "#DCC7B4", "label": "Muted text on heritage band" },
+    { "id": "badge_sale", "type": "color", "default": "#C0392B", "label": "Sale badge" },
+    { "id": "font_heading", "type": "font", "options": ["playfair", "cinzel", "inter"], "default": "playfair", "label": "Heading font" },
+    { "id": "font_body", "type": "font", "options": ["noto_sans_bengali", "inter", "plus_jakarta_sans"], "default": "noto_sans_bengali", "label": "Body font" },
+    { "id": "radius_card", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 16, "label": "Card corners" },
+    { "id": "radius_media", "type": "range", "min": 0, "max": 24, "unit": "px", "default": 12, "label": "Card image corners" },
+    { "id": "radius_hero", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 24, "label": "Hero corners" },
+    { "id": "radius_arch", "type": "range", "min": 0, "max": 9999, "unit": "px", "default": 9999, "label": "Portrait arch corners" },
+    { "id": "radius_button", "type": "range", "min": 0, "max": 9999, "unit": "px", "default": 9999, "label": "Button corners" },
+    { "id": "radius_input", "type": "range", "min": 0, "max": 24, "unit": "px", "default": 8, "label": "Input corners" },
+    { "id": "glass_blur", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 22, "label": "Glass backdrop blur" },
+    { "id": "space_unit", "type": "range", "min": 4, "max": 16, "unit": "px", "default": 8, "label": "Spacing unit" },
+    { "id": "card_style", "type": "select", "options": ["glass", "soft", "outlined"], "default": "glass", "label": "Product card style" },
+    { "id": "grid_columns", "type": "range", "min": 2, "max": 5, "default": 4, "label": "Products per row" },
+    { "id": "image_aspect", "type": "select", "options": ["portrait", "square"], "default": "portrait", "label": "Product image shape" },
+    { "id": "announcement_text", "type": "text", "max_length": 80, "default": "New season, made to measure", "label": "Announcement bar text" },
+    { "id": "announcement_cta", "type": "text", "max_length": 40, "default": "Explore the atelier", "label": "Announcement link label" },
+    { "id": "brand_tagline", "type": "text", "max_length": 48, "default": "Atelier • Edition", "label": "Brand tagline" },
+    { "id": "footer_statement", "type": "text", "max_length": 200, "default": "Considered wardrobe essentials — refined silhouettes, exceptional fabrications, and craftsmanship we can name.", "label": "Footer statement" }
+  ],
+  "sections": {
+    "index": [
+      {
+        "type": "hero",
+        "settings": [
+          { "id": "eyebrow", "type": "text", "max_length": 48, "default": "Royal Atelier", "label": "Eyebrow" },
+          { "id": "heading", "type": "text", "max_length": 60, "default": "Timeless", "label": "Heading" },
+          { "id": "heading_emphasis", "type": "text", "max_length": 60, "default": "Heritage", "label": "Heading emphasis" },
+          { "id": "subheading", "type": "text", "max_length": 200, "default": "Exquisite hand-woven fabrics and royal embellishments for life's most golden moments.", "label": "Description" },
+          { "id": "image", "type": "image", "label": "Hero portrait image" },
+          { "id": "cta_label", "type": "text", "max_length": 32, "default": "Discover The Royal Edit", "label": "Button label" }
+        ]
+      },
+      {
+        "type": "featured_collection",
+        "settings": [
+          { "id": "eyebrow", "type": "text", "max_length": 48, "default": "Featured Capsule", "label": "Collection eyebrow" },
+          { "id": "heading", "type": "text", "max_length": 80, "default": "Shop the collection", "label": "Collection heading" },
+          { "id": "cta_label", "type": "text", "max_length": 32, "default": "View all", "label": "Collection link label" }
+        ]
+      },
+      {
+        "type": "brand_features",
+        "settings": [
+          { "id": "heading", "type": "text", "max_length": 60, "default": "Shopping benefits", "label": "Benefits heading" },
+          { "id": "feature_1_title", "type": "text", "max_length": 48, "default": "Cash on Delivery", "label": "Benefit 1 title" },
+          { "id": "feature_1_desc", "type": "text", "max_length": 140, "default": "Pay the courier at your door, or choose a card at checkout.", "label": "Benefit 1 description" },
+          { "id": "feature_2_title", "type": "text", "max_length": 48, "default": "Order Tracking", "label": "Benefit 2 title" },
+          { "id": "feature_2_desc", "type": "text", "max_length": 140, "default": "Every order carries its own status and consignment number.", "label": "Benefit 2 description" },
+          { "id": "feature_3_title", "type": "text", "max_length": 48, "default": "Returns & Exchanges", "label": "Benefit 3 title" },
+          { "id": "feature_3_desc", "type": "text", "max_length": 140, "default": "Request a return or an exchange from your order history.", "label": "Benefit 3 description" },
+          { "id": "feature_4_title", "type": "text", "max_length": 48, "default": "Saved Addresses", "label": "Benefit 4 title" },
+          { "id": "feature_4_desc", "type": "text", "max_length": 140, "default": "Keep your delivery addresses on file for faster checkout.", "label": "Benefit 4 description" }
+        ]
+      },
+      {
+        "type": "salon_cta",
+        "settings": [
+          { "id": "eyebrow", "type": "text", "max_length": 48, "default": "Private Client Register", "label": "Salon eyebrow" },
+          { "id": "heading", "type": "text", "max_length": 80, "default": "Join the Atelier Salon", "label": "Salon heading" },
+          { "id": "description", "type": "text", "max_length": 200, "default": "Create an account to follow your orders, save pieces you are considering, and check out in fewer steps.", "label": "Salon description" },
+          { "id": "cta_label", "type": "text", "max_length": 32, "default": "Browse the collection", "label": "Salon button label" }
+        ]
+      }
+    ]
+  }
+}

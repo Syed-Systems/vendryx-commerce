@@ -1,0 +1,31 @@
+{% extends "layout.html.j2" %}
+{% block content %}
+<main class="hd-shell hd-main">
+  <header class="hd-collection-head">
+    <p class="hd-eyebrow">{{ store.name }}</p>
+    <h1 class="hd-section-title">{{ page.title }}</h1>
+    {% if page.description %}<p class="hd-section-sub">{{ page.description }}</p>{% endif %}
+  </header>
+
+  {% if collection.products %}
+  <div class="hd-product-grid" data-catalog-grid data-page-size="{{ collection.products | length }}">
+    {% for product in collection.products %}
+    {% include "partials/product-card.html.j2" %}
+    {% endfor %}
+  </div>
+  <div class="hd-empty-state" data-empty-state hidden>
+    <h3>{{ sections.listing.settings.empty_message }}</h3>
+    <button type="button" class="hd-btn hd-btn--forest" data-search-reset>{{ sections.listing.settings.back_label }}</button>
+  </div>
+  {% else %}
+  <div class="hd-empty-state">
+    <p>{{ sections.listing.settings.empty_message }}</p>
+    <a class="hd-btn hd-btn--forest" href="{{ routes.home }}">{{ sections.listing.settings.back_label }}</a>
+  </div>
+  {% endif %}
+
+  {% include "partials/pagination.html.j2" %}
+</main>
+
+{% include "partials/quick-view.html.j2" %}
+{% endblock %}

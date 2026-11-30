@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "id": "default",
+  "name": "Default",
+  "tokens": [
+    { "id": "canvas", "type": "color", "default": "#FFFFFF", "label": "Page background" },
+    { "id": "ink", "type": "color", "default": "#111827", "label": "Primary text" },
+    { "id": "ink_muted", "type": "color", "default": "#4B5563", "label": "Secondary text" },
+    { "id": "accent", "type": "color", "default": "#2563EB", "label": "Accent" },
+    { "id": "surface", "type": "color", "default": "#F9FAFB", "label": "Card surface" },
+    { "id": "band", "type": "color", "default": "#0C0A09", "label": "Dark band background" },
+    { "id": "on_band", "type": "color", "default": "#FAFAFA", "label": "Text on dark band" },
+    { "id": "on_band_muted", "type": "color", "default": "#A8A29E", "label": "Muted text on dark band" },
+    { "id": "on_accent", "type": "color", "default": "#FFFFFF", "label": "Text on accent" },
+    { "id": "badge_sale", "type": "color", "default": "#C0392B", "label": "Sale badge" },
+    { "id": "font_body", "type": "font", "options": ["inter", "plus_jakarta_sans", "noto_sans_bengali", "roboto"], "default": "inter", "label": "Body font" },
+    { "id": "font_heading", "type": "font", "options": ["inter", "plus_jakarta_sans", "playfair", "cinzel"], "default": "inter", "label": "Heading font" },
+    { "id": "radius_card", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 8, "label": "Card corners" },
+    { "id": "radius_button", "type": "range", "min": 0, "max": 24, "unit": "px", "default": 4, "label": "Button corners" },
+    { "id": "radius_input", "type": "range", "min": 0, "max": 24, "unit": "px", "default": 4, "label": "Input corners" },
+    { "id": "radius_pill", "type": "range", "min": 0, "max": 9999, "unit": "px", "default": 9999, "label": "Pill corners" },
+    { "id": "radius_nav_pill", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 26, "label": "Scrolled header corners" },
+    { "id": "space_unit", "type": "range", "min": 4, "max": 16, "unit": "px", "default": 8, "label": "Spacing unit" },
+    { "id": "card_style", "type": "select", "options": ["soft", "outlined", "editorial"], "default": "soft", "label": "Product card style" },
+    { "id": "grid_columns", "type": "range", "min": 2, "max": 5, "default": 4, "label": "Products per row" },
+    { "id": "image_aspect", "type": "select", "options": ["portrait", "square", "landscape"], "default": "portrait", "label": "Product image shape" },
+    { "id": "show_announcement", "type": "boolean", "default": true, "label": "Show announcement bar" },
+    { "id": "announcement_text", "type": "text", "max_length": 80, "default": "New season, made to measure", "label": "Announcement text" },
+    { "id": "announcement_cta", "type": "text", "max_length": 40, "default": "Explore the atelier", "label": "Announcement link label" },
+    { "id": "brand_subtitle", "type": "text", "max_length": 40, "default": "Atelier Edition", "label": "Header brand subtitle" },
+    { "id": "footer_subtitle", "type": "text", "max_length": 40, "default": "Atelier Modern Apparel", "label": "Footer brand subtitle" },
+    { "id": "footer_description", "type": "text", "max_length": 200, "default": "Considered wardrobe essentials — refined silhouettes, exceptional fabrications, and craftsmanship we can name.", "label": "Footer statement" }
+  ],
+  "sections": {
+    "index": [
+      {
+        "type": "hero",
+        "settings": [
+          { "id": "eyebrow", "type": "text", "max_length": 60, "default": "Spring / Summer — Atelier Edit", "label": "Eyebrow" },
+          { "id": "heading", "type": "text", "max_length": 80, "default": "Everyday Elegance", "label": "Heading" },
+          { "id": "subheading", "type": "text", "max_length": 180, "default": "Modern silhouettes cut for everyday comfort — quiet luxury, made to be lived in.", "label": "Description" },
+          { "id": "image", "type": "image", "label": "Hero image" },
+          { "id": "cta_label", "type": "text", "max_length": 32, "default": "Explore the collection", "label": "Primary button label" },
+          { "id": "secondary_cta_label", "type": "text", "max_length": 32, "default": "The lookbook", "label": "Secondary button label" }
+        ]
+      },
+      {
+        "type": "benefits",
+        "settings": [
+          { "id": "enabled", "type": "boolean", "default": true, "label": "Show capability strip" },
+          { "id": "item_1_title", "type": "text", "max_length": 40, "default": "Cash on Delivery", "label": "First highlight title" },
+          { "id": "item_1_desc", "type": "text", "max_length": 120, "default": "Pay the courier at your door, or choose a card at checkout.", "label": "First highlight description" },
+          { "id": "item_2_title", "type": "text", "max_length": 40, "default": "Order Tracking", "label": "Second highlight title" },
+          { "id": "item_2_desc", "type": "text", "max_length": 120, "default": "Every order carries its own status and consignment number.", "label": "Second highlight description" },
+          { "id": "item_3_title", "type": "text", "max_length": 40, "default": "Returns & Exchanges", "label": "Third highlight title" },
+          { "id": "item_3_desc", "type": "text", "max_length": 120, "default": "Request a return or an exchange from your order history.", "label": "Third highlight description" },
+          { "id": "item_4_title", "type": "text", "max_length": 40, "default": "Saved Addresses", "label": "Fourth highlight title" },
+          { "id": "item_4_desc", "type": "text", "max_length": 120, "default": "Keep your delivery addresses on file for faster checkout.", "label": "Fourth highlight description" }
+        ]
+      },
+      {
+        "type": "featured",
+        "settings": [
+          { "id": "eyebrow", "type": "text", "max_length": 40, "default": "Featured Capsule", "label": "Section eyebrow" },
+          { "id": "heading", "type": "text", "max_length": 80, "default": "Shop the collection", "label": "Section heading" },
+          { "id": "cta_label", "type": "text", "max_length": 32, "default": "Explore Capsule", "label": "Section link label" }
+        ]
+      },
+      {
+        "type": "callout",
+        "settings": [
+          { "id": "enabled", "type": "boolean", "default": true, "label": "Show salon callout" },
+          { "id": "eyebrow", "type": "text", "max_length": 60, "default": "Private Client Register", "label": "Callout eyebrow" },
+          { "id": "heading", "type": "text", "max_length": 80, "default": "Join the Atelier Salon", "label": "Callout heading" },
+          { "id": "body", "type": "richtext", "max_length": 280, "default": "Explore the full catalog, compare silhouettes across collections, and check out in fewer steps.", "label": "Callout body" },
+          { "id": "cta_label", "type": "text", "max_length": 32, "default": "Browse the collection", "label": "Callout button label" }
+        ]
+      }
+    ],
+    "collection": [
+      {
+        "type": "banner",
+        "settings": [
+          { "id": "eyebrow", "type": "text", "max_length": 60, "default": "The Complete Atelier Collection", "label": "Banner eyebrow" },
+          { "id": "description", "type": "text", "max_length": 200, "default": "Discover modern tailoring, organic textiles, and timeless silhouettes engineered for enduring elegance.", "label": "Fallback description" },
+          { "id": "empty_message", "type": "text", "max_length": 120, "default": "Nothing to show here yet.", "label": "Empty catalog message" }
+        ]
+      }
+    ],
+    "product": [
+      {
+        "type": "details",
+        "settings": [
+          { "id": "eyebrow", "type": "text", "max_length": 60, "default": "Atelier Collection", "label": "Breadcrumb collection label" },
+          { "id": "options_heading", "type": "text", "max_length": 40, "default": "Variants & Pricing", "label": "Variants heading" },
+          { "id": "back_label", "type": "text", "max_length": 32, "default": "Shop", "label": "Breadcrumb root label" }
+        ]
+      }
+    ]
+  }
+}

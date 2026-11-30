@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "id": "maison-cuir",
+  "name": "Maison Véla",
+  "tokens": [
+    { "id": "canvas", "type": "color", "default": "#F6F3EE", "label": "Page background" },
+    { "id": "surface", "type": "color", "default": "#EFEAE1", "label": "Card surface" },
+    { "id": "surface_alt", "type": "color", "default": "#E7DFD3", "label": "Secondary surface" },
+    { "id": "ink", "type": "color", "default": "#171513", "label": "Primary text" },
+    { "id": "ink_muted", "type": "color", "default": "#686158", "label": "Secondary text" },
+    { "id": "border", "type": "color", "default": "#DBD3C6", "label": "Border & hairline" },
+    { "id": "accent", "type": "color", "default": "#171513", "label": "Accent" },
+    { "id": "accent_ink", "type": "color", "default": "#F6F3EE", "label": "Accent text" },
+    { "id": "hero_bg", "type": "color", "default": "#1F1B17", "label": "Hero & showcase background" },
+    { "id": "hero_ink", "type": "color", "default": "#FAF7F2", "label": "Hero primary text" },
+    { "id": "hero_ink_muted", "type": "color", "default": "#EDE7DC", "label": "Hero secondary text" },
+    { "id": "craft_media_bg", "type": "color", "default": "#261E18", "label": "Craft media background" },
+    { "id": "specular_tint", "type": "color", "default": "#FFFFFF", "label": "Glass highlight tint" },
+
+    { "id": "font_body", "type": "font", "options": ["plus_jakarta_sans", "inter", "noto_sans_bengali"], "default": "plus_jakarta_sans", "label": "Body font" },
+    { "id": "font_heading", "type": "font", "options": ["playfair", "cinzel", "plus_jakarta_sans"], "default": "playfair", "label": "Heading font" },
+
+    { "id": "radius_card", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 20, "label": "Card corners" },
+    { "id": "radius_button", "type": "range", "min": 0, "max": 999, "unit": "px", "default": 999, "label": "Button corners" },
+    { "id": "radius_inner", "type": "range", "min": 0, "max": 28, "unit": "px", "default": 16, "label": "Inner frame corners" },
+    { "id": "radius_control", "type": "range", "min": 0, "max": 24, "unit": "px", "default": 12, "label": "Control corners" },
+    { "id": "radius_sheet", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 24, "label": "Media & sheet corners" },
+    { "id": "radius_shell", "type": "range", "min": 0, "max": 36, "unit": "px", "default": 28, "label": "Dialog shell corners" },
+    { "id": "space_unit", "type": "range", "min": 4, "max": 16, "unit": "px", "default": 8, "label": "Spacing unit" },
+    { "id": "grid_columns", "type": "range", "min": 2, "max": 4, "default": 3, "label": "Products per row" },
+
+    { "id": "card_style", "type": "select", "options": ["soft", "outlined"], "default": "soft", "label": "Product card style" },
+    { "id": "image_aspect", "type": "select", "options": ["portrait", "square"], "default": "portrait", "label": "Product image shape" },
+    { "id": "header_style", "type": "select", "options": ["frosted", "solid"], "default": "frosted", "label": "Header surface style" },
+    { "id": "show_nav_anchors", "type": "boolean", "default": true, "label": "Show editorial section links" },
+
+    { "id": "nav_showcase_label", "type": "text", "max_length": 24, "default": "Showcase", "label": "Showcase link label" },
+    { "id": "nav_collection_label", "type": "text", "max_length": 24, "default": "Collection", "label": "Collection link label" },
+    { "id": "nav_patina_label", "type": "text", "max_length": 24, "default": "Patina", "label": "Patina link label" },
+    { "id": "nav_atelier_label", "type": "text", "max_length": 24, "default": "Atelier", "label": "Atelier link label" },
+    { "id": "nav_shop_label", "type": "text", "max_length": 24, "default": "Shop", "label": "Shop link label" },
+    { "id": "bag_label", "type": "text", "max_length": 24, "default": "Bag", "label": "Bag button label" },
+    { "id": "bag_drawer_heading", "type": "text", "max_length": 32, "default": "Your Bag", "label": "Bag drawer heading" },
+    { "id": "bag_empty_heading", "type": "text", "max_length": 60, "default": "Your bag is currently empty.", "label": "Empty bag heading" },
+    { "id": "bag_empty_subcopy", "type": "text", "max_length": 140, "default": "Select a piece from our permanent leather collection to begin.", "label": "Empty bag description" },
+    { "id": "bag_browse_cta", "type": "text", "max_length": 32, "default": "Explore the Collection", "label": "Empty bag button label" },
+    { "id": "footer_note", "type": "text", "max_length": 160, "default": "Complimentary linen dust bag and insured courier delivery.", "label": "Footer note" },
+    { "id": "footer_link_showcase", "type": "text", "max_length": 24, "default": "Showcase", "label": "Footer showcase link" },
+    { "id": "footer_link_collection", "type": "text", "max_length": 24, "default": "Collection", "label": "Footer collection link" },
+    { "id": "footer_link_patina", "type": "text", "max_length": 24, "default": "Patina", "label": "Footer patina link" },
+    { "id": "footer_link_shop", "type": "text", "max_length": 24, "default": "Shop", "label": "Footer shop link" },
+    { "id": "price_unavailable_label", "type": "text", "max_length": 24, "default": "Unavailable", "label": "Unavailable price label" }
+  ],
+  "sections": {
+    "index": [
+      {
+        "type": "hero",
+        "settings": [
+          { "id": "heading", "type": "text", "max_length": 100, "default": "Sculpted in vegetable-tanned Tuscan calfskin.", "label": "Headline" },
+          { "id": "subheading", "type": "text", "max_length": 220, "default": "Architectural leather goods hand-stitched in small numbered batches—designed to soften and patinate over decades of travel.", "label": "Subcopy" },
+          { "id": "cta_label", "type": "text", "max_length": 36, "default": "Explore the Collection", "label": "Primary button label" },
+          { "id": "secondary_cta_label", "type": "text", "max_length": 36, "default": "Inside the Atelier", "label": "Secondary button label" },
+          { "id": "image", "type": "image", "label": "Hero image" },
+          { "id": "image_alt", "type": "text", "max_length": 160, "default": "Saddle-cognac calfskin weekender resting on a sunlit travertine plinth", "label": "Hero image alt text" }
+        ]
+      },
+      {
+        "type": "atelier_showcase",
+        "settings": [
+          { "id": "show_showcase", "type": "boolean", "default": true, "label": "Show atelier craft showcase" },
+          { "id": "chapter_prefix", "type": "text", "max_length": 24, "default": "Chapter", "label": "Chapter prefix" },
+          { "id": "chapter_total", "type": "text", "max_length": 12, "default": "IV", "label": "Chapter total numeral" },
+          { "id": "chapter_1_numeral", "type": "text", "max_length": 8, "default": "I", "label": "Chapter 1 numeral" },
+          { "id": "chapter_1_title", "type": "text", "max_length": 80, "default": "Forty Days in Chestnut Bark", "label": "Chapter 1 title" },
+          { "id": "chapter_1_sub", "type": "text", "max_length": 200, "default": "Single-bend Tuscan calfskin slowly vegetable-tanned in Santa Croce sull'Arno with zero synthetic pigment.", "label": "Chapter 1 description" },
+          { "id": "chapter_1_image", "type": "image", "label": "Chapter 1 image" },
+          { "id": "chapter_1_alt", "type": "text", "max_length": 160, "default": "Sunlit Tuscan vegetable-tanning workshop in Santa Croce sull'Arno with cognac calfskin hides draped over oak timber horses", "label": "Chapter 1 image alt text" },
+          { "id": "chapter_2_numeral", "type": "text", "max_length": 8, "default": "II", "label": "Chapter 2 numeral" },
+          { "id": "chapter_2_title", "type": "text", "max_length": 80, "default": "Twin-Needle Saddle Stitch", "label": "Chapter 2 title" },
+          { "id": "chapter_2_sub", "type": "text", "max_length": 200, "default": "Hand-sewn with beeswaxed French linen thread so every stitch locks independently for life.", "label": "Chapter 2 description" },
+          { "id": "chapter_2_image", "type": "image", "label": "Chapter 2 image" },
+          { "id": "chapter_2_alt", "type": "text", "max_length": 160, "default": "Artisan hands saddle-stitching espresso full-grain leather with twin brass needles and beeswaxed linen thread", "label": "Chapter 2 image alt text" },
+          { "id": "chapter_3_numeral", "type": "text", "max_length": 8, "default": "III", "label": "Chapter 3 numeral" },
+          { "id": "chapter_3_title", "type": "text", "max_length": 80, "default": "Seven-Coat Edge Burnishing", "label": "Chapter 3 title" },
+          { "id": "chapter_3_sub", "type": "text", "max_length": 200, "default": "Raw hide edges skived, hand-dyed, and hot-creased with solid brass irons until glass-smooth.", "label": "Chapter 3 description" },
+          { "id": "chapter_3_image", "type": "image", "label": "Chapter 3 image" },
+          { "id": "chapter_3_alt", "type": "text", "max_length": 160, "default": "Close-up of espresso full-grain leather edge burnishing and solid brass saddlery tools on limestone", "label": "Chapter 3 image alt text" },
+          { "id": "chapter_4_numeral", "type": "text", "max_length": 8, "default": "IV", "label": "Chapter 4 numeral" },
+          { "id": "chapter_4_title", "type": "text", "max_length": 80, "default": "Architecture in Motion", "label": "Chapter 4 title" },
+          { "id": "chapter_4_sub", "type": "text", "max_length": 200, "default": "Numbered silhouettes sculpted to soften, darken, and carry the quiet record of every journey.", "label": "Chapter 4 description" },
+          { "id": "chapter_4_image", "type": "image", "label": "Chapter 4 image" },
+          { "id": "chapter_4_alt", "type": "text", "max_length": 160, "default": "Saddle-cognac weekender resting on a sunlit travertine plinth", "label": "Chapter 4 image alt text" }
+        ]
+      },
+      {
+        "type": "featured_collection",
+        "settings": [
+          { "id": "heading", "type": "text", "max_length": 80, "default": "Permanent Leather Objects", "label": "Collection heading" },
+          { "id": "subcopy", "type": "text", "max_length": 200, "default": "Full-grain hides cut from a single bend, edge-painted by hand, and fitted with brushed solid brass hardware.", "label": "Collection description" },
+          { "id": "view_all_label", "type": "text", "max_length": 32, "default": "View all", "label": "View all link label" },
+          { "id": "card_cta_label", "type": "text", "max_length": 32, "default": "Inspect Piece", "label": "Product card CTA label" },
+          { "id": "empty_message", "type": "text", "max_length": 120, "default": "Nothing to show here yet.", "label": "Empty collection message" }
+        ]
+      },
+      {
+        "type": "patina_comparison",
+        "settings": [
+          { "id": "show_patina", "type": "boolean", "default": true, "label": "Show patina comparison" },
+          { "id": "heading", "type": "text", "max_length": 80, "default": "Living leather, never sealed in plastic.", "label": "Heading" },
+          { "id": "body", "type": "text", "max_length": 320, "default": "Drag across the folio to trace five years of daylight, natural hand oils, and travel. Full-grain vegetable-tanned Vachetta deepens from pale honey-sand into burnished Tuscan amber without ever peeling or cracking.", "label": "Description" },
+          { "id": "day1_tag", "type": "text", "max_length": 40, "default": "Day 1 · Raw Vachetta", "label": "Day 1 image badge" },
+          { "id": "year5_tag", "type": "text", "max_length": 40, "default": "Year 5 · Amber Patina", "label": "Year 5 image badge" },
+          { "id": "day1_title", "type": "text", "max_length": 24, "default": "Day 1", "label": "Day 1 button title" },
+          { "id": "day1_subtitle", "type": "text", "max_length": 60, "default": "Unfinished raw Vachetta grain", "label": "Day 1 button subtitle" },
+          { "id": "year5_title", "type": "text", "max_length": 24, "default": "Year 5", "label": "Year 5 button title" },
+          { "id": "year5_subtitle", "type": "text", "max_length": 60, "default": "Deep sunlit amber patina", "label": "Year 5 button subtitle" },
+          { "id": "day1_image", "type": "image", "label": "Day 1 raw leather image" },
+          { "id": "day1_alt", "type": "text", "max_length": 160, "default": "Freshly cut pale honey-sand raw vegetable-tanned Vachetta calfskin folio on travertine", "label": "Day 1 image alt text" },
+          { "id": "year5_image", "type": "image", "label": "Year 5 patina image" },
+          { "id": "year5_alt", "type": "text", "max_length": 160, "default": "Calfskin folio aged five years into a deep warm amber-cognac patina", "label": "Year 5 image alt text" }
+        ]
+      },
+      {
+        "type": "craft_story",
+        "settings": [
+          { "id": "show_craft", "type": "boolean", "default": true, "label": "Show tannery provenance story" },
+          { "id": "heading", "type": "text", "max_length": 100, "default": "Forty days in chestnut bark vats. Zero synthetic coating.", "label": "Heading" },
+          { "id": "body", "type": "text", "max_length": 500, "default": "Every silhouette begins at a third-generation family tannery in Santa Croce sull'Arno. Unlike chrome-tanned leather sealed under plastic pigment, our full-grain calfskin breathes, darkens in warm amber tones, and carries the quiet record of every journey.", "label": "Body copy" },
+          { "id": "origin_note", "type": "text", "max_length": 120, "default": "Vegetable-tanned Vachetta · Hand-burnished edges · Brushed solid brass", "label": "Origin note" },
+          { "id": "cta_label", "type": "text", "max_length": 40, "default": "Explore the Collection", "label": "Button label" },
+          { "id": "image", "type": "image", "label": "Craft story image" },
+          { "id": "image_alt", "type": "text", "max_length": 160, "default": "Close-up of espresso full-grain leather stitching and brass saddlery awl on travertine", "label": "Craft image alt text" }
+        ]
+      }
+    ],
+    "collection": [
+      {
+        "type": "collection_header",
+        "settings": [
+          { "id": "subcopy", "type": "text", "max_length": 200, "default": "Full-grain hides cut from a single bend, edge-painted by hand, and fitted with brushed solid brass hardware.", "label": "Default collection subtitle" },
+          { "id": "card_cta_label", "type": "text", "max_length": 32, "default": "Inspect Piece", "label": "Product card CTA label" },
+          { "id": "empty_message", "type": "text", "max_length": 120, "default": "Nothing to show here yet.", "label": "Empty listing message" },
+          { "id": "previous_label", "type": "text", "max_length": 24, "default": "Previous", "label": "Previous page label" },
+          { "id": "next_label", "type": "text", "max_length": 24, "default": "Next", "label": "Next page label" }
+        ]
+      }
+    ],
+    "product": [
+      {
+        "type": "product_detail",
+        "settings": [
+          { "id": "back_label", "type": "text", "max_length": 32, "default": "Shop", "label": "Back link label" },
+          { "id": "available_label", "type": "text", "max_length": 32, "default": "Available now", "label": "In-stock label" },
+          { "id": "waitlist_label", "type": "text", "max_length": 32, "default": "Out of stock", "label": "Out-of-stock label" },
+          { "id": "variants_heading", "type": "text", "max_length": 48, "default": "Leather Finish", "label": "Variants heading" },
+          { "id": "care_heading", "type": "text", "max_length": 60, "default": "Tannery Provenance & Care", "label": "Care section heading" },
+          { "id": "care_body", "type": "text", "max_length": 400, "default": "Store inside the included unbleached linen dust bag away from direct heat. Condition lightly once a season with neutral beeswax balm.", "label": "Care instructions" },
+          { "id": "shipping_note", "type": "text", "max_length": 120, "default": "Insured courier delivery · Guest checkout available", "label": "Shipping note" }
+        ]
+      }
+    ],
+    "cart": [
+      {
+        "type": "cart_page",
+        "settings": [
+          { "id": "heading", "type": "text", "max_length": 48, "default": "Your Bag", "label": "Heading" },
+          { "id": "empty_heading", "type": "text", "max_length": 60, "default": "Your bag is currently empty.", "label": "Empty heading" },
+          { "id": "empty_subcopy", "type": "text", "max_length": 140, "default": "Select a piece from our permanent leather collection to begin.", "label": "Empty description" },
+          { "id": "browse_cta", "type": "text", "max_length": 32, "default": "Continue browsing", "label": "Browse button label" }
+        ]
+      }
+    ]
+  }
+}

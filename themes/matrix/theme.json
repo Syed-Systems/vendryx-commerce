@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "matrix",
+  "name": "Matrix",
+  "tokens": [
+    { "id": "canvas", "type": "color", "default": "#0D0208", "label": "Page background" },
+    { "id": "ink", "type": "color", "default": "#00FF41", "label": "Primary text" },
+    { "id": "ink_muted", "type": "color", "default": "#008F11", "label": "Secondary text" },
+    { "id": "accent", "type": "color", "default": "#00FF41", "label": "Accent" },
+    { "id": "surface", "type": "color", "default": "#000000", "label": "Card surface" },
+    { "id": "on_accent", "type": "color", "default": "#0D0208", "label": "Text on accent" },
+    { "id": "error", "type": "color", "default": "#C0392B", "label": "Sale and alert badge" },
+    { "id": "on_error", "type": "color", "default": "#FAFAFA", "label": "Text on alert badge" },
+    { "id": "font_body", "type": "font", "options": ["inter", "geist", "roboto"], "default": "inter", "label": "Body font" },
+    { "id": "font_heading", "type": "font", "options": ["inter", "geist", "roboto"], "default": "inter", "label": "Heading font" },
+    { "id": "radius_card", "type": "range", "min": 0, "max": 16, "unit": "px", "default": 4, "label": "Card corners" },
+    { "id": "radius_button", "type": "range", "min": 0, "max": 16, "unit": "px", "default": 2, "label": "Button corners" },
+    { "id": "space_unit", "type": "range", "min": 4, "max": 16, "unit": "px", "default": 8, "label": "Spacing unit" },
+    { "id": "card_style", "type": "select", "options": ["outlined", "soft"], "default": "outlined", "label": "Product card style" },
+    { "id": "grid_columns", "type": "range", "min": 2, "max": 5, "default": 4, "label": "Products per row" },
+    { "id": "image_aspect", "type": "select", "options": ["portrait", "square"], "default": "portrait", "label": "Product image shape" }
+  ],
+  "sections": {
+    "index": [
+      {
+        "type": "hero",
+        "settings": [
+          { "id": "eyebrow", "type": "text", "max_length": 60, "default": "System Online // Protocol_01", "label": "Status badge" },
+          { "id": "heading", "type": "text", "max_length": 80, "default": "The Matrix", "label": "Heading" },
+          { "id": "subheading", "type": "text", "max_length": 180, "default": "Tech-wear silhouettes engineered for the urban grid. Initialize your loadout.", "label": "Description" },
+          { "id": "image", "type": "image", "label": "Hero image" },
+          { "id": "cta_label", "type": "text", "max_length": 24, "default": "Execute Shop", "label": "Button label" }
+        ]
+      },
+      {
+        "type": "featured",
+        "settings": [
+          { "id": "eyebrow", "type": "text", "max_length": 40, "default": "Featured Capsule", "label": "Catalog eyebrow" },
+          { "id": "heading", "type": "text", "max_length": 80, "default": "Shop the collection", "label": "Catalog heading" },
+          { "id": "view_all_label", "type": "text", "max_length": 32, "default": "Explore Capsule", "label": "View all label" }
+        ]
+      }
+    ]
+  }
+}

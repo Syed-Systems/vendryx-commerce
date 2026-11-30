@@ -1,0 +1,80 @@
+{% extends "layout.html.j2" %}
+{% block content %}
+<main class="product-page content-container">
+  <nav class="product-breadcrumb label-eyebrow" aria-label="Breadcrumb">
+    <a class="tap" href="{{ routes.listing }}">{{ sections.details.settings.back_label }}</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ store.name }}</span>
+  </nav>
+  <article class="product-detail">
+    <div class="product-gallery">
+      {% if product.images and product.images | length > 0 %}
+        {% for image in product.images %}
+          {% if image.url %}
+          <div class="product-gallery__item">
+            <img src="{{ image.url | image_url(960) }}" alt="{{ product.title }}">
+          </div>
+          {% endif %}
+        {% endfor %}
+      {% elif product.thumbnail %}
+      <div class="product-gallery__item">
+        <img src="{{ product.thumbnail | image_url(960) }}" alt="{{ product.title }}">
+      </div>
+      {% else %}
+      <div class="product-detail__placeholder" aria-hidden="true">
+        <span>{{ store.name }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="product-detail__info">
+      <p class="label-eyebrow">{{ sections.details.settings.eyebrow }}</p>
+      <h1>{{ product.title }}</h1>
+      {% if product.subtitle %}
+      <p class="product-detail__subtitle">{{ product.subtitle }}</p>
+      {% endif %}
+      {% if product.description %}
+      <p class="product-detail__description">{{ product.description }}</p>
+      {% endif %}
+
+      {% if product.options and product.options | length > 0 %}
+      <div class="product-options">
+        {% for option in product.options %}
+        <div>
+          <p class="product-option__title">{{ option.title }}</p>
+          <div class="product-option__values">
+            {% for val in option.values %}
+            <span class="option-chip">{{ val.value }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="variants-section">
+        <h2 class="label-eyebrow variants-section__heading">{{ sections.details.settings.options_heading }}</h2>
+        {% if product.variants and product.variants | length > 0 %}
+        <ul class="variant-list">
+          {% for variant in product.variants %}
+          <li>
+            <div class="variant-list__meta">
+              <span class="variant-list__title">{{ variant.title }}</span>
+              {% if variant.sku %}<span class="variant-list__sku">{{ variant.sku }}</span>{% endif %}
+            </div>
+            {% if variant.calculated_price %}
+            <span class="variant-price">{{ variant.calculated_price.calculated_amount | money(variant.calculated_price.currency_code) }}</span>
+            {% else %}
+            <span class="variant-price">Unavailable</span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="variant-price">Unavailable</p>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+</main>
+{% endblock %}

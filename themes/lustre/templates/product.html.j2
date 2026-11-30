@@ -1,0 +1,37 @@
+{% extends "layout.html.j2" %}
+{% block content %}
+<main class="page-shell page-shell--spaced">
+  <p class="breadcrumb"><a href="{{ routes.listing }}"><span aria-hidden="true">&larr;</span> Back to Shop</a></p>
+  <article class="product-detail">
+    <div class="product-detail__media">
+      {% if product.thumbnail %}
+      <img src="{{ product.thumbnail | image_url(960) }}" alt="{{ product.title }}">
+      {% else %}
+      <div class="product-detail__placeholder" aria-hidden="true"></div>
+      {% endif %}
+    </div>
+    <div class="product-detail__info">
+      <p class="eyebrow">{{ sections.product_detail.settings.fallback_collection_label }}</p>
+      <h1>{{ product.title }}</h1>
+      {% if product.description %}<p class="product-detail__description">{{ product.description }}</p>{% endif %}
+      {% if product.variants %}
+      <h2 class="variant-section-title">{{ sections.product_detail.settings.variants_heading }}</h2>
+      <ul class="variant-list">
+        {% for variant in product.variants %}
+        <li>
+          <span>{{ variant.title }}</span>
+          {% if variant.calculated_price %}
+          <span class="variant-price">{{ variant.calculated_price.calculated_amount | money(variant.calculated_price.currency_code) }}</span>
+          {% else %}
+          <span class="variant-price">Unavailable</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="variant-price">Unavailable</p>
+      {% endif %}
+    </div>
+  </article>
+</main>
+{% endblock %}
