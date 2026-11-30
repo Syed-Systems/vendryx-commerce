@@ -181,6 +181,7 @@ async fn starter_renders_home_listing_and_product() {
             pricing_service,
             inventory_service: Arc::new(InventoryService::new(pool.clone())),
         },
+        store_api: None,
     })
     .layer(Extension(Arc::new(entitlements)));
 

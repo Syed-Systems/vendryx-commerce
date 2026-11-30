@@ -27,6 +27,7 @@ renderer = [
     "dep:url",
     "dep:rust_decimal",
     "dep:chrono",
+    "dep:tower",
 ]
 
 [dependencies]
@@ -50,7 +51,7 @@ base64 = { version = "0.22", optional = true }
 url = { workspace = true, optional = true }
 rust_decimal = { workspace = true, optional = true }
 chrono = { workspace = true, optional = true }
+tower = { workspace = true, optional = true }
 
 [dev-dependencies]
 stheno-db = { workspace = true, features = ["testing"] }
-tower = { workspace = true }
