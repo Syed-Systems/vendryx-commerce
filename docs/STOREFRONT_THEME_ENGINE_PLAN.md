@@ -301,12 +301,12 @@ Status values: `todo`, `in progress (<date>)`, `blocked: <reason>`, `done (<comm
 | T1.8 | Confirm Cloudflare plan facts (owner input) and record them | — | done (092bb59) |
 | T1.9 | `scripts/check-theme-pack.sh` gate, wired into CI | T1.2 | done (204b525) |
 | T1.10 | `themes/_starter` reference theme, passing the gate | T1.4, T1.5, T1.7, T1.9 | done (9db4df0) |
-| T2.1 | Migration: per-tenant theme selection and token values | T0.1 | in progress (2026-11-30) |
-| T2.2 | Admin endpoints for themes and appearance, with validation and purge | T1.2, T2.1, T2.4, T2.5 | in progress (2026-11-30) |
-| T2.3 | Admin Appearance screen generated from `theme.json` | T2.2 | in progress (2026-11-30) |
-| T2.4 | Durable hostname purge queue | T2.1 | in progress (2026-11-30) |
-| T2.5 | Shared branding and appearance authorization | — | in progress (2026-11-30) |
-| T2.6 | Render the persisted active theme and token values | T2.1, T1.7 | in progress (2026-11-30) |
+| T2.1 | Migration: per-tenant theme selection and token values | T0.1 | done (268e363) |
+| T2.2 | Admin endpoints for themes and appearance, with validation and purge | T1.2, T2.1, T2.4, T2.5 | done (6736f4c) |
+| T2.3 | Admin Appearance screen generated from `theme.json` | T2.2 | done (c0eedcf) |
+| T2.4 | Durable hostname purge queue | T2.1 | done (87d0d7f) |
+| T2.5 | Shared branding and appearance authorization | — | done (6736f4c) |
+| T2.6 | Render the persisted active theme and token values | T2.1, T1.7 | done (b7263e5) |
 | T3.1 | Convert `maison-cuir` (Maison Véla) | T1.10 | todo |
 | T3.2 | Convert `hydro-vessel` (KOVA) | T1.10 | todo |
 | T3.3 | Convert `homedine-eco` (Homedine) | T1.10 | todo |

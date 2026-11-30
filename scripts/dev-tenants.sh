@@ -168,6 +168,39 @@ up() {
       -H 'Content-Type: application/json' -H "Host: ${domain}" \
       -d "{\"email\":\"owner@${domain}\",\"password\":\"${PASSWORD}\"}" >/dev/null 2>&1 || true
 
+    # Bind the registered dev owner identity to an active owner row in user.user so
+    # actor-scoped admin routes (/admin/users/me, /admin/appearance) resolve cleanly.
+    psql_dev -qc "
+      BEGIN;
+      SET LOCAL app.tenant_id = '${id}';
+      WITH identity AS (
+        SELECT split_part(id, '_', 2) AS ulid
+        FROM auth.auth_identity
+        WHERE tenant_id = '${id}'
+          AND provider_id = 'emailpass'
+          AND entity_id = 'owner@${domain}'
+          AND deleted_at IS NULL
+        LIMIT 1
+      ),
+      owner_user AS (
+        INSERT INTO \"user\".\"user\" (id, tenant_id, email, first_name, last_name, role)
+        SELECT 'user_' || ulid, '${id}', 'owner@${domain}', 'Store', 'Owner', 'owner'
+        FROM identity
+        ON CONFLICT (tenant_id, email) WHERE deleted_at IS NULL DO UPDATE
+          SET role = 'owner', updated_at = now()
+        RETURNING id
+      )
+      UPDATE auth.auth_identity
+      SET actor_id = (SELECT id FROM owner_user),
+          actor_type = 'user',
+          updated_at = now()
+      WHERE tenant_id = '${id}'
+        AND provider_id = 'emailpass'
+        AND entity_id = 'owner@${domain}'
+        AND deleted_at IS NULL;
+      COMMIT;
+    " >/dev/null
+
     echo "    owner: owner@${domain} / ${PASSWORD}"
   done
 
