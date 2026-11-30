@@ -328,8 +328,8 @@ Status values: `todo`, `in progress (<date>)`, `blocked: <reason>`, `done (<comm
 | T4.12 | SEO: head tags, JSON-LD, sitemap, robots | T1.5, T4.10 | todo |
 | T4.13 | Performance and accessibility acceptance | T3.1–T3.7, T4.12, T7.2 | todo |
 | T4.14 | Cut-over: engine serves all storefront hosts; delete `apps/storefront` | T2.3, T3.1–T3.7, T4.1–T4.13 | todo |
-| T5.1 | Finalize THEME_AUTHORING.md and the AI Studio prompt | T1.10, T2.3 | todo |
-| T5.2 | Origin proxy duties after cut-over (ADR-039) | T4.14 | todo |
+| T5.1 | Finalize THEME_AUTHORING.md and the AI Studio prompt | T1.10, T2.3 | done (trial-mono passed static & schema parity; PR #11) |
+| T5.2 | Origin proxy duties after cut-over (ADR-039) | T4.14 | blocked: waiting for T4.14 |
 | T6.1 | Upgrade `diesel-async` past 0.5 and `diesel` to >= 2.3.8; remove the two ignores in `.cargo/audit.toml` | — | done (07b32fd) |
 | T7.1 | Edge acceptance checklist | T1.8, O1, T7.2 | todo |
 | T7.2 | Staging environment | O2, O3 | todo |

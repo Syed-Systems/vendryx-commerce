@@ -132,9 +132,10 @@ Hard rules (a design that breaks one is rejected):
 ## C. Theme design, after T1.10 is done
 
 Once the engine renders themes and `scripts/check-theme-pack.sh` exists, the design tool writes
-the final theme directly. Use the prompt in [THEME_AUTHORING.md](THEME_AUTHORING.md) §8, and
-give the tool the whole of THEME_AUTHORING.md plus the `themes/_starter/` folder as context.
-Task T5.1 finalizes that prompt.
+the final theme directly into `themes/<theme-id>/`. Use the prompt in
+[THEME_AUTHORING.md §8](THEME_AUTHORING.md#8-prompt-for-ai-design-tools), and give the tool
+[THEME_AUTHORING.md](THEME_AUTHORING.md) plus `themes/_starter/` as context. Run
+`bash scripts/check-theme-pack.sh themes/<theme-id>` on the output.
 
 ---
 
