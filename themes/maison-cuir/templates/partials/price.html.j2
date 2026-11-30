@@ -1,0 +1,10 @@
+{% if product.variants %}
+  {% set price_variant = product.variants[0] %}
+  {% if price_variant.calculated_price %}
+  <p class="mc-product-card__price">{{ price_variant.calculated_price.calculated_amount | money(price_variant.calculated_price.currency_code) }}</p>
+  {% else %}
+  <p class="mc-product-card__price">{{ settings.price_unavailable_label }}</p>
+  {% endif %}
+{% else %}
+<p class="mc-product-card__price">{{ settings.price_unavailable_label }}</p>
+{% endif %}

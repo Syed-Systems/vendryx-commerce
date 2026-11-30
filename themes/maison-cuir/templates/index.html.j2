@@ -1,0 +1,250 @@
+{% extends "layout.html.j2" %}
+{% block content %}
+<main>
+  <section id="hero" class="mc-hero-frame">
+    <div class="mc-hero-media-wrap">
+      {% if sections.hero.settings.image %}
+      <img class="mc-hero-img" src="{{ sections.hero.settings.image | image_url(1280) }}" alt="{{ sections.hero.settings.image_alt }}">
+      {% else %}
+      <img class="mc-hero-img" src="{{ "images/leather-hero.jpg" | asset_url }}" alt="{{ sections.hero.settings.image_alt }}">
+      {% endif %}
+      <div class="mc-hero-scrim" aria-hidden="true"></div>
+    </div>
+
+    <div class="mc-container mc-hero-content">
+      <div class="mc-hero-copy">
+        <h1 class="mc-hero-title">{{ sections.hero.settings.heading }}</h1>
+        <p class="mc-hero-subcopy">{{ sections.hero.settings.subheading }}</p>
+        <div class="mc-hero-actions">
+          <a class="mc-hero-primary-cta" href="#collection">
+            <span>{{ sections.hero.settings.cta_label }}</span>
+            <svg class="mc-icon-svg--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+              <path d="M4 12h15" />
+              <path d="M14.5 7.5 19 12l-4.5 4.5" />
+            </svg>
+          </a>
+          {% if sections.atelier_showcase.settings.show_showcase %}
+          <a class="mc-hero-glass-cta" href="#showcase">
+            <span>{{ sections.hero.settings.secondary_cta_label }}</span>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if sections.atelier_showcase.settings.show_showcase %}
+  <section id="showcase" class="mc-showcase-section" data-mc-showcase>
+    <div class="mc-showcase-viewport">
+      <figure class="mc-showcase-frame is-active" data-mc-frame="0">
+        {% if sections.atelier_showcase.settings.chapter_1_image %}
+        <img class="mc-showcase-img" src="{{ sections.atelier_showcase.settings.chapter_1_image | image_url(1280) }}" alt="{{ sections.atelier_showcase.settings.chapter_1_alt }}">
+        {% else %}
+        <img class="mc-showcase-img" src="{{ "images/maison-stage-tannery.jpg" | asset_url }}" alt="{{ sections.atelier_showcase.settings.chapter_1_alt }}">
+        {% endif %}
+      </figure>
+      <figure class="mc-showcase-frame" data-mc-frame="1">
+        {% if sections.atelier_showcase.settings.chapter_2_image %}
+        <img class="mc-showcase-img" src="{{ sections.atelier_showcase.settings.chapter_2_image | image_url(1280) }}" alt="{{ sections.atelier_showcase.settings.chapter_2_alt }}">
+        {% else %}
+        <img class="mc-showcase-img" src="{{ "images/maison-stage-stitch.jpg" | asset_url }}" alt="{{ sections.atelier_showcase.settings.chapter_2_alt }}">
+        {% endif %}
+      </figure>
+      <figure class="mc-showcase-frame" data-mc-frame="2">
+        {% if sections.atelier_showcase.settings.chapter_3_image %}
+        <img class="mc-showcase-img" src="{{ sections.atelier_showcase.settings.chapter_3_image | image_url(1280) }}" alt="{{ sections.atelier_showcase.settings.chapter_3_alt }}">
+        {% else %}
+        <img class="mc-showcase-img" src="{{ "images/leather-craft.jpg" | asset_url }}" alt="{{ sections.atelier_showcase.settings.chapter_3_alt }}">
+        {% endif %}
+      </figure>
+      <figure class="mc-showcase-frame" data-mc-frame="3">
+        {% if sections.atelier_showcase.settings.chapter_4_image %}
+        <img class="mc-showcase-img" src="{{ sections.atelier_showcase.settings.chapter_4_image | image_url(1280) }}" alt="{{ sections.atelier_showcase.settings.chapter_4_alt }}">
+        {% else %}
+        <img class="mc-showcase-img" src="{{ "images/leather-hero.jpg" | asset_url }}" alt="{{ sections.atelier_showcase.settings.chapter_4_alt }}">
+        {% endif %}
+      </figure>
+
+      <div class="mc-showcase-scrim" aria-hidden="true"></div>
+
+      <div class="mc-container mc-showcase-hud">
+        <div class="mc-showcase-caption">
+          <p class="mc-chapter-index">
+            {{ sections.atelier_showcase.settings.chapter_prefix }}
+            <span data-mc-stage-numeral>{{ sections.atelier_showcase.settings.chapter_1_numeral }}</span>
+            / {{ sections.atelier_showcase.settings.chapter_total }}
+          </p>
+          <h2 class="mc-showcase-title" data-mc-stage-title>{{ sections.atelier_showcase.settings.chapter_1_title }}</h2>
+          <p class="mc-showcase-sub" data-mc-stage-sub>{{ sections.atelier_showcase.settings.chapter_1_sub }}</p>
+        </div>
+
+        <div class="mc-stage-bars" role="tablist" aria-label="Atelier craft chapters">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-label="{{ sections.atelier_showcase.settings.chapter_prefix }} {{ sections.atelier_showcase.settings.chapter_1_numeral }}: {{ sections.atelier_showcase.settings.chapter_1_title }}"
+            class="mc-stage-bar is-active"
+            data-mc-stage-btn="0"
+            data-numeral="{{ sections.atelier_showcase.settings.chapter_1_numeral }}"
+            data-title="{{ sections.atelier_showcase.settings.chapter_1_title }}"
+            data-sub="{{ sections.atelier_showcase.settings.chapter_1_sub }}"
+          ></button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-label="{{ sections.atelier_showcase.settings.chapter_prefix }} {{ sections.atelier_showcase.settings.chapter_2_numeral }}: {{ sections.atelier_showcase.settings.chapter_2_title }}"
+            class="mc-stage-bar"
+            data-mc-stage-btn="1"
+            data-numeral="{{ sections.atelier_showcase.settings.chapter_2_numeral }}"
+            data-title="{{ sections.atelier_showcase.settings.chapter_2_title }}"
+            data-sub="{{ sections.atelier_showcase.settings.chapter_2_sub }}"
+          ></button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-label="{{ sections.atelier_showcase.settings.chapter_prefix }} {{ sections.atelier_showcase.settings.chapter_3_numeral }}: {{ sections.atelier_showcase.settings.chapter_3_title }}"
+            class="mc-stage-bar"
+            data-mc-stage-btn="2"
+            data-numeral="{{ sections.atelier_showcase.settings.chapter_3_numeral }}"
+            data-title="{{ sections.atelier_showcase.settings.chapter_3_title }}"
+            data-sub="{{ sections.atelier_showcase.settings.chapter_3_sub }}"
+          ></button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-label="{{ sections.atelier_showcase.settings.chapter_prefix }} {{ sections.atelier_showcase.settings.chapter_4_numeral }}: {{ sections.atelier_showcase.settings.chapter_4_title }}"
+            class="mc-stage-bar"
+            data-mc-stage-btn="3"
+            data-numeral="{{ sections.atelier_showcase.settings.chapter_4_numeral }}"
+            data-title="{{ sections.atelier_showcase.settings.chapter_4_title }}"
+            data-sub="{{ sections.atelier_showcase.settings.chapter_4_sub }}"
+          ></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <section id="collection" class="mc-container mc-collection-section" aria-labelledby="mc-collection-heading">
+    <header class="mc-section-header">
+      <div>
+        <h2 id="mc-collection-heading" class="mc-section-title">{{ sections.featured_collection.settings.heading }}</h2>
+      </div>
+      <div class="mc-section-actions">
+        <p class="mc-section-subcopy">{{ sections.featured_collection.settings.subcopy }}</p>
+        <a class="mc-text-link" href="{{ routes.listing }}">{{ sections.featured_collection.settings.view_all_label }}</a>
+      </div>
+    </header>
+
+    {% if collection.products %}
+    <div class="mc-product-grid">
+      {% for product in collection.products %}
+      {% include "partials/product-card.html.j2" %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="mc-empty-note">{{ sections.featured_collection.settings.empty_message }}</p>
+    {% endif %}
+  </section>
+
+  {% if sections.patina_comparison.settings.show_patina %}
+  <section id="patina" class="mc-patina-section" data-mc-patina-section>
+    <div class="mc-container mc-patina-grid">
+      <div
+        class="mc-patina-wrap"
+        data-mc-patina
+        role="slider"
+        aria-label="{{ sections.patina_comparison.settings.heading }}"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="50"
+        tabindex="0"
+      >
+        <div class="mc-patina-layer">
+          {% if sections.patina_comparison.settings.year5_image %}
+          <img class="mc-patina-img" src="{{ sections.patina_comparison.settings.year5_image | image_url(1280) }}" alt="{{ sections.patina_comparison.settings.year5_alt }}">
+          {% else %}
+          <img class="mc-patina-img" src="{{ "images/maison-patina-year5.jpg" | asset_url }}" alt="{{ sections.patina_comparison.settings.year5_alt }}">
+          {% endif %}
+        </div>
+
+        <div class="mc-patina-layer mc-patina-layer--clipped">
+          {% if sections.patina_comparison.settings.day1_image %}
+          <img class="mc-patina-img" src="{{ sections.patina_comparison.settings.day1_image | image_url(1280) }}" alt="{{ sections.patina_comparison.settings.day1_alt }}">
+          {% else %}
+          <img class="mc-patina-img" src="{{ "images/maison-patina-day1.jpg" | asset_url }}" alt="{{ sections.patina_comparison.settings.day1_alt }}">
+          {% endif %}
+        </div>
+
+        <span class="mc-patina-tag mc-patina-tag--left">{{ sections.patina_comparison.settings.day1_tag }}</span>
+        <span class="mc-patina-tag mc-patina-tag--right">{{ sections.patina_comparison.settings.year5_tag }}</span>
+
+        <div class="mc-patina-divider" aria-hidden="true">
+          <div class="mc-patina-handle">
+            <svg class="mc-icon-svg--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+              <path d="M9 7 4 12l5 5" />
+              <path d="M15 7l5 5-5 5" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="mc-patina-heading">{{ sections.patina_comparison.settings.heading }}</h2>
+        <p class="mc-patina-body">{{ sections.patina_comparison.settings.body }}</p>
+
+        <div class="mc-patina-presets">
+          <button type="button" class="mc-patina-btn" data-mc-patina-preset="84">
+            <div class="mc-patina-btn__title">{{ sections.patina_comparison.settings.day1_title }}</div>
+            <div class="mc-patina-btn__sub">{{ sections.patina_comparison.settings.day1_subtitle }}</div>
+          </button>
+          <button type="button" class="mc-patina-btn" data-mc-patina-preset="16">
+            <div class="mc-patina-btn__title">{{ sections.patina_comparison.settings.year5_title }}</div>
+            <div class="mc-patina-btn__sub">{{ sections.patina_comparison.settings.year5_subtitle }}</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if sections.craft_story.settings.show_craft %}
+  <section id="craft" class="mc-craft-section">
+    <div class="mc-container mc-craft-grid">
+      <div class="mc-craft-media-frame">
+        {% if sections.craft_story.settings.image %}
+        <img src="{{ sections.craft_story.settings.image | image_url(1280) }}" alt="{{ sections.craft_story.settings.image_alt }}">
+        {% else %}
+        <img src="{{ "images/leather-craft.jpg" | asset_url }}" alt="{{ sections.craft_story.settings.image_alt }}">
+        {% endif %}
+      </div>
+
+      <div class="mc-craft-copy">
+        <h2 class="mc-section-title">{{ sections.craft_story.settings.heading }}</h2>
+        <p class="mc-patina-body">{{ sections.craft_story.settings.body }}</p>
+        <div class="mc-craft-origin">
+          <svg class="mc-icon-svg--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+            <path d="M4 18 18 4" stroke-dasharray="2.5 2.5" />
+            <circle cx="19" cy="3" r="1.4" />
+          </svg>
+          <span>{{ sections.craft_story.settings.origin_note }}</span>
+        </div>
+        <div class="mc-craft-cta-wrap">
+          <a class="mc-primary-action" href="{{ routes.listing }}">
+            <span>{{ sections.craft_story.settings.cta_label }}</span>
+            <svg class="mc-icon-svg--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+              <path d="M4 12h15" />
+              <path d="M14.5 7.5 19 12l-4.5 4.5" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

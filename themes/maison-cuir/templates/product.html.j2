@@ -1,0 +1,108 @@
+{% extends "layout.html.j2" %}
+{% block content %}
+<main class="mc-inner-main">
+  <div class="mc-container">
+    <p class="mc-breadcrumb"><a href="{{ routes.listing }}">{{ sections.product_detail.settings.back_label }}</a></p>
+
+    {% set first_variant = product.variants[0] if product.variants else none %}
+
+    <article class="mc-product-detail">
+      <div class="mc-product-detail__media">
+        {% if product.thumbnail %}
+        <img src="{{ product.thumbnail | image_url(960) }}" alt="{{ product.title }}">
+        {% else %}
+        <div class="mc-product-detail__placeholder" aria-hidden="true"></div>
+        {% endif %}
+      </div>
+
+      <div class="mc-product-detail__info">
+        <div>
+          <p class="mc-product-detail__status">
+            {{ store.name }} ·
+            <span data-mc-active-status>
+              {% if first_variant and (first_variant.allow_backorder or not first_variant.manage_inventory or first_variant.inventory_quantity > 0) %}
+                {{ sections.product_detail.settings.available_label }}
+              {% else %}
+                {{ sections.product_detail.settings.waitlist_label }}
+              {% endif %}
+            </span>
+          </p>
+
+          <h1 class="mc-product-detail__title">{{ product.title }}</h1>
+
+          {% if product.subtitle %}
+          <p class="mc-product-detail__subtitle">{{ product.subtitle }}</p>
+          {% endif %}
+
+          <p class="mc-product-detail__active-price" data-mc-active-price>
+            {% if first_variant and first_variant.calculated_price %}
+              {{ first_variant.calculated_price.calculated_amount | money(first_variant.calculated_price.currency_code) }}
+            {% else %}
+              {{ settings.price_unavailable_label }}
+            {% endif %}
+          </p>
+
+          {% if product.description %}
+          <p class="mc-product-detail__description">{{ product.description }}</p>
+          {% endif %}
+
+          {% if product.variants %}
+          <div class="mc-variant-block">
+            <p class="mc-variant-block__label">
+              {{ sections.product_detail.settings.variants_heading }}:
+              <strong data-mc-active-variant-label>{{ first_variant.title }}</strong>
+            </p>
+            <ul class="mc-variant-list">
+              {% for variant in product.variants %}
+              {% if variant.calculated_price %}
+                {% set v_price = variant.calculated_price.calculated_amount | money(variant.calculated_price.currency_code) %}
+              {% else %}
+                {% set v_price = settings.price_unavailable_label %}
+              {% endif %}
+              {% if variant.allow_backorder or not variant.manage_inventory or variant.inventory_quantity > 0 %}
+                {% set v_status = sections.product_detail.settings.available_label %}
+              {% else %}
+                {% set v_status = sections.product_detail.settings.waitlist_label %}
+              {% endif %}
+              <li>
+                <button
+                  type="button"
+                  class="mc-variant-btn{% if loop.first %} is-selected{% endif %}"
+                  aria-pressed="{% if loop.first %}true{% else %}false{% endif %}"
+                  data-mc-variant-btn
+                  data-variant-title="{{ variant.title }}"
+                  data-price="{{ v_price }}"
+                  data-status="{{ v_status }}"
+                >
+                  <span>{{ variant.title }}</span>
+                  <span class="mc-variant-price">{{ v_price }}</span>
+                </button>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+
+          <div class="mc-accordion">
+            <button
+              type="button"
+              class="mc-accordion__trigger"
+              aria-expanded="true"
+              aria-controls="mc-care-panel"
+              data-mc-accordion-btn
+            >
+              <span>{{ sections.product_detail.settings.care_heading }}</span>
+              <svg class="mc-icon-svg--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+                <path d="M5 12h14" />
+              </svg>
+            </button>
+            <p id="mc-care-panel" class="mc-accordion__panel">{{ sections.product_detail.settings.care_body }}</p>
+          </div>
+        </div>
+
+        <p class="mc-shipping-note">{{ sections.product_detail.settings.shipping_note }}</p>
+      </div>
+    </article>
+  </div>
+</main>
+{% endblock %}

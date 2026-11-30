@@ -1,0 +1,20 @@
+<div class="mc-sheet-backdrop" data-mc-bag-backdrop role="dialog" aria-modal="true" aria-labelledby="mc-bag-title" hidden>
+  <aside class="mc-sheet-shell">
+    <div class="mc-sheet-header">
+      <h2 id="mc-bag-title" class="mc-sheet-title">{{ settings.bag_drawer_heading }}</h2>
+      <button type="button" class="mc-icon-circle-btn" data-mc-bag-close aria-label="Close bag">
+        <svg class="mc-icon-svg--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="mc-sheet-body">
+      <div class="mc-sheet-empty">
+        <p class="mc-sheet-empty__heading">{{ settings.bag_empty_heading }}</p>
+        <p class="mc-sheet-empty__sub">{{ settings.bag_empty_subcopy }}</p>
+        <a class="mc-primary-action" href="{{ routes.listing }}">{{ settings.bag_browse_cta }}</a>
+      </div>
+    </div>
+  </aside>
+</div>

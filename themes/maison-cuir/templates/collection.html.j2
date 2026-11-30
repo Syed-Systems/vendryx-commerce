@@ -1,0 +1,28 @@
+{% extends "layout.html.j2" %}
+{% block content %}
+<main class="mc-inner-main">
+  <div class="mc-container">
+    <header class="mc-section-header">
+      <div>
+        <p class="mc-eyebrow">{{ store.name }}</p>
+        <h1 class="mc-section-title">{{ page.title }}</h1>
+      </div>
+      <p class="mc-section-subcopy">
+        {% if page.description %}{{ page.description }}{% else %}{{ sections.collection_header.settings.subcopy }}{% endif %}
+      </p>
+    </header>
+
+    {% if collection.products %}
+    <div class="mc-product-grid">
+      {% for product in collection.products %}
+      {% include "partials/product-card.html.j2" %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="mc-empty-note">{{ sections.collection_header.settings.empty_message }}</p>
+    {% endif %}
+
+    {% include "partials/pagination.html.j2" %}
+  </div>
+</main>
+{% endblock %}
