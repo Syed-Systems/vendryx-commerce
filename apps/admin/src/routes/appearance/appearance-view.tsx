@@ -186,6 +186,19 @@ export function AppearanceView() {
   }
 
   const handleValueChange = (field: AppearanceField, value: string | number | boolean | null) => {
+    if (field.token.type === "image") {
+      const payload = {
+        theme_id: selectedThemeId,
+        values: getSaveValues(fields, { ...values, [field.path]: value }),
+      }
+      if (new TextEncoder().encode(JSON.stringify(payload)).length > 2 * 1024 * 1024) {
+        setFieldErrors((errors) => ({
+          ...errors,
+          [field.path]: "This image would exceed the 2 MB limit for the appearance settings. Choose a smaller file.",
+        }))
+        return
+      }
+    }
     setValues((previous) => ({ ...previous, [field.path]: value }))
     setFieldErrors((previous) => {
       const next = { ...previous }

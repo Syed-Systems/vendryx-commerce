@@ -231,6 +231,15 @@ describe("Admin Appearance", () => {
     })
   })
 
+  it("keeps an oversized inline image out of the preview and save document", async () => {
+    renderView()
+    const field = await screen.findByLabelText("Hero image")
+    const file = new File([new Uint8Array(2 * 1024 * 1024)], "large.png", { type: "image/png" })
+    fireEvent.change(field, { target: { files: [file] } })
+    expect(await screen.findByText(/would exceed the 2 MB limit/)).toBeTruthy()
+    expect(screen.queryByAltText("Hero image preview")).toBeNull()
+  })
+
   it("keeps the last rendered preview when a later draft preview fails", async () => {
     renderView()
 
