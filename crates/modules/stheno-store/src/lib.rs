@@ -3,6 +3,7 @@
 pub mod dto;
 pub mod models;
 pub mod service;
+pub mod theme_purge;
 
 pub use dto::*;
 pub use service::StoreService;

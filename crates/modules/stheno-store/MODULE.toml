@@ -5,7 +5,8 @@ owned_tables = [
     "store",
     "store_currency",
     "store_locale",
-    "theme_setting"
+    "theme_setting",
+    "theme_purge"
 ]
 events = [
     "store.created",

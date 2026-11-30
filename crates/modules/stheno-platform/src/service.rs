@@ -1021,6 +1021,32 @@ impl PlatformService {
         .map(|rows| rows.into_iter().map(DomainDTO::from).collect())
     }
 
+    /// Returns one deterministic page of active hostnames for the CDN worker.
+    pub async fn list_tenant_purge_hostnames(
+        &self,
+        tenant_id: &str,
+        after: Option<&str>,
+    ) -> Result<Vec<String>> {
+        tenant::scope(tenant::PLATFORM_SCOPE, async {
+            let mut spec = FilterSpec::new()
+                .with_predicate("tenant_id", FilterOp::Eq(tenant_id.to_owned()))
+                .with_predicate("deleted_at", FilterOp::IsNull)
+                .with_order("domain", OrderDirection::Asc)
+                .with_pagination(0, stheno_db::MAX_PAGE_LIMIT);
+            if let Some(after) = after {
+                spec = spec.with_predicate("domain", FilterOp::Gt(after.to_owned()));
+            }
+            Ok(self
+                .domains
+                .list(None, &spec)
+                .await?
+                .into_iter()
+                .map(|row| row.domain)
+                .collect())
+        })
+        .await
+    }
+
     pub async fn add_tenant_domain(
         &self,
         tenant_id: &str,
