@@ -1,0 +1,28 @@
+{% extends "layout.html.j2" %}
+{% block content %}
+<main>
+  <header class="collection-banner">
+    <div class="page-shell">
+      {% if sections.collection_header.settings.eyebrow %}
+      <p class="eyebrow">{{ sections.collection_header.settings.eyebrow }}</p>
+      {% else %}
+      <p class="eyebrow">{{ store.name }}</p>
+      {% endif %}
+      <h1>{{ page.title }}</h1>
+      {% if page.description %}<p class="collection-banner__lead">{{ page.description }}</p>{% endif %}
+    </div>
+  </header>
+  <div class="page-shell">
+    {% if collection.products %}
+    <div class="product-grid">
+      {% for product in collection.products %}
+      {% include "partials/product-card.html.j2" %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">{{ sections.collection_header.settings.empty_message }}</p>
+    {% endif %}
+    {% include "partials/pagination.html.j2" %}
+  </div>
+</main>
+{% endblock %}

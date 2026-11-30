@@ -1,0 +1,60 @@
+{% extends "layout.html.j2" %}
+{% block content %}
+<main>
+  <section class="hero-lustre" aria-labelledby="hero-heading">
+    <div class="hero-lustre__media">
+      {% if sections.hero.settings.image %}
+      <img src="{{ sections.hero.settings.image | image_url(1280) }}" alt="{{ store.name }} {{ sections.hero.settings.heading }}">
+      {% else %}
+      <img src="{{ "images/hero-lustre.jpg" | asset_url }}" alt="{{ store.name }} {{ sections.hero.settings.heading }}">
+      {% endif %}
+      <div class="hero-lustre__gradient" aria-hidden="true"></div>
+      <div class="hero-lustre__scrim" aria-hidden="true"></div>
+    </div>
+    <div class="hero-lustre__content">
+      {% if sections.hero.settings.eyebrow %}
+      <p class="hero-lustre__eyebrow">{{ sections.hero.settings.eyebrow }}</p>
+      {% endif %}
+      <h1 id="hero-heading" class="hero-lustre__title">
+        {{ store.name }}
+        {% if sections.hero.settings.heading %}
+        <span class="hero-lustre__title-sub">{{ sections.hero.settings.heading }}</span>
+        {% endif %}
+      </h1>
+      <div class="hero-lustre__actions">
+        <a class="hero-link" href="{{ routes.listing }}">
+          <span>{{ sections.hero.settings.cta_label }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        {% if sections.hero.settings.secondary_cta_label %}
+        <a class="hero-link hero-link--muted" href="{{ routes.listing }}">
+          <span>{{ sections.hero.settings.secondary_cta_label }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  {% if collection.products %}
+  <section class="page-shell catalog-band" aria-labelledby="featured-products">
+    <header class="section-heading">
+      <div>
+        {% if sections.featured.settings.eyebrow %}
+        <p class="eyebrow">{{ sections.featured.settings.eyebrow }}</p>
+        {% endif %}
+        <h2 id="featured-products">{{ sections.featured.settings.heading }}</h2>
+      </div>
+      <a class="section-heading__action" href="{{ routes.listing }}">
+        <span>{{ sections.featured.settings.cta_label }}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </header>
+    <div class="product-grid">
+      {% for product in collection.products %}
+      {% include "partials/product-card.html.j2" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
