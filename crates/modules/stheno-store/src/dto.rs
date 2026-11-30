@@ -84,6 +84,17 @@ pub struct UpsertBrandingInput {
     pub color_text: Option<String>,
 }
 
+/// Persisted theme selection and token values for the current tenant.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ThemeSettingDTO {
+    pub theme_id: String,
+    pub theme_version: i32,
+    pub is_active: bool,
+    pub values: serde_json::Value,
+    pub updated_by: Option<String>,
+    pub updated_at: DateTime<Utc>,
+}
+
 /// Tenant's explicit storefront composition choices. Kept on a separate endpoint so the
 /// existing Store API branding response remains byte-for-byte compatible.
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]

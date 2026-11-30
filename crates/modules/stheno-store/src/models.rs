@@ -3,6 +3,8 @@
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use stheno_db::diesel::sql_types::{Bool, Jsonb, Nullable, Text, Timestamptz};
+use stheno_db::diesel::{self, QueryableByName};
 use stheno_db::CrudEntity;
 use stheno_types::Id;
 
@@ -128,6 +130,41 @@ impl CrudEntity for TenantBranding {
 
     fn set_deleted(&mut self, deleted: bool) {
         self.deleted_at = if deleted { Some(Utc::now()) } else { None };
+    }
+}
+
+/// Tenant-scoped theme values selected by a store administrator.
+#[derive(Debug, Clone, QueryableByName)]
+pub(crate) struct ThemeSettingEntity {
+    #[diesel(sql_type = Text)]
+    tenant_id: String,
+    #[diesel(sql_type = Text)]
+    pub theme_id: String,
+    #[diesel(sql_type = diesel::sql_types::Integer)]
+    pub theme_version: i32,
+    #[diesel(sql_type = Bool)]
+    pub is_active: bool,
+    #[diesel(sql_type = Jsonb)]
+    pub values: serde_json::Value,
+    #[diesel(sql_type = Nullable<Text>)]
+    pub updated_by: Option<String>,
+    #[diesel(sql_type = Timestamptz)]
+    pub updated_at: DateTime<Utc>,
+}
+
+impl ThemeSettingEntity {
+    pub const TABLE: &'static str = "store.theme_setting";
+
+    pub(crate) fn into_dto(self) -> crate::dto::ThemeSettingDTO {
+        let _tenant_id = self.tenant_id;
+        crate::dto::ThemeSettingDTO {
+            theme_id: self.theme_id,
+            theme_version: self.theme_version,
+            is_active: self.is_active,
+            values: self.values,
+            updated_by: self.updated_by,
+            updated_at: self.updated_at,
+        }
     }
 }
 

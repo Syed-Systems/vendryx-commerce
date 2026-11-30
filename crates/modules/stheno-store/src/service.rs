@@ -1,7 +1,13 @@
 //! Service layer for `stheno-store`, backed by Postgres (P12-12).
 
 use chrono::Utc;
-use stheno_db::{CrudRepository, DbPool, FilterOp, FilterSpec, OrderDirection, PgCrudRepository};
+use stheno_db::diesel::result::Error as DieselError;
+use stheno_db::diesel::sql_types::{Bool, Integer, Nullable, Text};
+use stheno_db::diesel::{self, sql_query, QueryableByName};
+use stheno_db::diesel_async::{AsyncPgConnection, RunQueryDsl};
+use stheno_db::{
+    tenant, Conn, CrudRepository, DbPool, FilterOp, FilterSpec, OrderDirection, PgCrudRepository,
+};
 use stheno_types::{Error, Id, Result};
 
 use crate::dto::*;
@@ -38,8 +44,132 @@ fn validate_storefront_appearance(input: &UpsertStorefrontAppearanceInput) -> Re
     )
 }
 
+const THEME_SETTING_LOCK_NAMESPACE: i32 = 0x535448;
+
+#[derive(QueryableByName)]
+struct TenantScopeRow {
+    #[diesel(sql_type = Nullable<Text>)]
+    tenant_id: Option<String>,
+}
+
+#[derive(QueryableByName)]
+struct AdvisoryLockRow {
+    #[diesel(sql_type = Bool)]
+    acquired: bool,
+}
+
+#[derive(QueryableByName)]
+struct ThemeSettingExistsRow {
+    #[diesel(sql_type = Bool)]
+    target_exists: bool,
+}
+
+async fn lock_theme_settings_for_tenant(conn: &mut AsyncPgConnection) -> Result<()> {
+    let scope: TenantScopeRow =
+        sql_query("SELECT NULLIF(current_setting('app.tenant_id', true), '') AS tenant_id")
+            .get_result(conn)
+            .await
+            .map_err(|error| Error::Database(error.to_string()))?;
+
+    let tenant_id = match scope.tenant_id {
+        Some(tenant_id) => tenant_id,
+        None => {
+            return Err(Error::Invalid {
+                code: "tenant_not_established",
+                message: "theme settings require a tenant-scoped connection".to_string(),
+                field: None,
+            });
+        }
+    };
+
+    let lock: AdvisoryLockRow =
+        sql_query("SELECT pg_advisory_xact_lock($1, hashtext($2)) IS NULL AS acquired")
+            .bind::<Integer, _>(THEME_SETTING_LOCK_NAMESPACE)
+            .bind::<Text, _>(&tenant_id)
+            .get_result(conn)
+            .await
+            .map_err(|error| Error::Database(error.to_string()))?;
+    let _acquired = lock.acquired;
+    Ok(())
+}
+
+async fn save_theme_setting_on(
+    conn: &mut AsyncPgConnection,
+    theme_id: &str,
+    values: &serde_json::Value,
+    actor: Option<&str>,
+) -> Result<crate::dto::ThemeSettingDTO> {
+    let query = format!(
+        "INSERT INTO {} (theme_id, values, updated_by)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (tenant_id, theme_id) DO UPDATE
+         SET values = EXCLUDED.values,
+             updated_by = EXCLUDED.updated_by,
+             updated_at = now()
+         RETURNING tenant_id, theme_id, theme_version, is_active, values, updated_by, updated_at",
+        crate::models::ThemeSettingEntity::TABLE
+    );
+    let entity: crate::models::ThemeSettingEntity = sql_query(query)
+        .bind::<Text, _>(theme_id)
+        .bind::<stheno_db::diesel::sql_types::Jsonb, _>(values)
+        .bind::<Nullable<Text>, _>(actor)
+        .get_result(conn)
+        .await
+        .map_err(|error| Error::Database(error.to_string()))?;
+    Ok(entity.into_dto())
+}
+
+async fn set_active_theme_on(
+    conn: &mut AsyncPgConnection,
+    theme_id: &str,
+) -> Result<crate::dto::ThemeSettingDTO> {
+    let table = crate::models::ThemeSettingEntity::TABLE;
+    let target: ThemeSettingExistsRow = sql_query(format!(
+        "SELECT EXISTS (SELECT 1 FROM {table} WHERE theme_id = $1) AS target_exists"
+    ))
+    .bind::<Text, _>(theme_id)
+    .get_result(&mut *conn)
+    .await
+    .map_err(|error| Error::Database(error.to_string()))?;
+    if !target.target_exists {
+        return Err(Error::NotFound {
+            entity: "theme setting",
+            id: theme_id.to_string(),
+        });
+    }
+
+    sql_query(format!(
+        "UPDATE {table}
+         SET is_active = false, updated_at = now()
+         WHERE is_active AND theme_id <> $1"
+    ))
+    .bind::<Text, _>(theme_id)
+    .execute(&mut *conn)
+    .await
+    .map_err(|error| Error::Database(error.to_string()))?;
+
+    let entity: crate::models::ThemeSettingEntity = sql_query(format!(
+        "UPDATE {table}
+         SET is_active = true, updated_at = now()
+         WHERE theme_id = $1
+         RETURNING tenant_id, theme_id, theme_version, is_active, values, updated_by, updated_at"
+    ))
+    .bind::<Text, _>(theme_id)
+    .get_result(&mut *conn)
+    .await
+    .map_err(|error| match error {
+        DieselError::NotFound => Error::NotFound {
+            entity: "theme setting",
+            id: theme_id.to_string(),
+        },
+        error => Error::Database(error.to_string()),
+    })?;
+    Ok(entity.into_dto())
+}
+
 #[derive(Clone)]
 pub struct StoreService {
+    pool: DbPool,
     stores: PgCrudRepository<Store>,
     currencies: PgCrudRepository<StoreCurrency>,
     locales: PgCrudRepository<StoreLocale>,
@@ -49,6 +179,7 @@ pub struct StoreService {
 impl StoreService {
     pub fn new(pool: DbPool) -> Self {
         Self {
+            pool: pool.clone(),
             stores: PgCrudRepository::new(pool.clone()),
             currencies: PgCrudRepository::new(pool.clone()),
             locales: PgCrudRepository::new(pool.clone()),
@@ -316,6 +447,74 @@ impl StoreService {
     }
 
     // ── Branding (P26-02, P26-03) ──────────────────────────────────────────
+
+    /// Read the current tenant's active theme using the caller's transaction connection.
+    pub async fn get_active_theme_setting(
+        &self,
+        conn: &mut Conn<'_>,
+    ) -> Result<Option<ThemeSettingDTO>> {
+        let query = format!(
+            "SELECT tenant_id, theme_id, theme_version, is_active, values, updated_by, updated_at
+             FROM {} WHERE is_active LIMIT 1",
+            crate::models::ThemeSettingEntity::TABLE
+        );
+        let result: std::result::Result<crate::models::ThemeSettingEntity, DieselError> =
+            sql_query(query).get_result(&mut **conn).await;
+        match result {
+            Ok(entity) => Ok(Some(entity.into_dto())),
+            Err(DieselError::NotFound) => Ok(None),
+            Err(error) => Err(Error::Database(error.to_string())),
+        }
+    }
+
+    /// Save token values for a tenant/theme pair without changing the active theme.
+    pub async fn save_theme_setting(
+        &self,
+        conn: &mut Conn<'_>,
+        theme_id: &str,
+        values: serde_json::Value,
+        actor: Option<&str>,
+    ) -> Result<ThemeSettingDTO> {
+        save_theme_setting_on(conn, theme_id, &values, actor).await
+    }
+
+    /// Activate a previously saved theme on the caller's transaction connection.
+    pub async fn set_active_theme(
+        &self,
+        conn: &mut Conn<'_>,
+        theme_id: &str,
+    ) -> Result<ThemeSettingDTO> {
+        lock_theme_settings_for_tenant(conn).await?;
+        set_active_theme_on(conn, theme_id).await
+    }
+
+    /// Save and activate one theme under a transaction-level, per-tenant lock.
+    ///
+    /// The caller must run this method inside the tenant transaction that also writes
+    /// related records such as the hostname purge outbox row.
+    pub async fn save_active_theme_setting_on(
+        &self,
+        conn: &mut AsyncPgConnection,
+        theme_id: &str,
+        values: &serde_json::Value,
+        actor: &str,
+    ) -> Result<ThemeSettingDTO> {
+        lock_theme_settings_for_tenant(conn).await?;
+        save_theme_setting_on(conn, theme_id, values, Some(actor)).await?;
+        set_active_theme_on(conn, theme_id).await
+    }
+
+    /// Read the active theme using a tenant-scoped transaction from the service pool.
+    pub async fn read_active_theme_setting(&self) -> Result<Option<ThemeSettingDTO>> {
+        let service = self.clone();
+        tenant::with_tenant_conn(&self.pool, move |conn| {
+            Box::pin(async move {
+                let mut conn = conn;
+                service.get_active_theme_setting(&mut conn).await
+            })
+        })
+        .await
+    }
 
     /// Return the resolved branding for the current tenant.
     ///
