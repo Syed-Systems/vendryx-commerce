@@ -758,8 +758,8 @@ Verify with the migrated category and collection cases in the T1.5 loader tests.
   `<input type="range">` showing the value and unit, select/font → `<select>`, text →
   `<input maxLength>`, richtext → `<textarea>`, image → an `<input type="file">` handled the same way as the logo field in `branding-view.tsx` (around line 437), url →
   `<input type="url">`, boolean → checkbox. Show field errors from the 400 response next to the
-  matching control by `path`. The live preview reuses the iframe preview in
-  `apps/admin/src/routes/branding/branding-view.tsx`.
+  matching control by `path`. Link to Appearance from the Settings sidebar. Reuse the branding
+  iframe pattern with sandboxed `srcDoc` fed by the read-only draft preview response.
 - **Acceptance (tests):** one test per control type rendering from a fixture manifest; one test
   that a 400 response puts the error message under the right control; one test that adding a
   token to the fixture manifest renders a new control with no code change.

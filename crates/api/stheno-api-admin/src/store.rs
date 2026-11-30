@@ -3,7 +3,7 @@
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
-use axum::Json;
+use axum::{Extension, Json};
 use serde_json::{json, Value};
 use std::sync::Arc;
 use stheno_http::HttpError;
@@ -334,13 +334,16 @@ pub async fn get_branding(
 /// resolves them to public URLs.
 pub async fn upsert_branding(
     State(ctx): State<AdminStoreContext>,
+    Extension(claims): Extension<stheno_auth::JwtClaims>,
+    Extension(users): Extension<Arc<stheno_user::UserService>>,
     Json(input): Json<stheno_store::UpsertBrandingInput>,
-) -> Result<impl IntoResponse, HttpError> {
+) -> Result<impl IntoResponse, axum::response::Response> {
+    crate::appearance::require_branding_permission(&users, &claims).await?;
     let branding = ctx
         .store_service
         .upsert_branding(input)
         .await
-        .map_err(HttpError::from)?;
+        .map_err(|err| HttpError(err).into_response())?;
 
     Ok((StatusCode::OK, Json(json!({ "branding": branding }))))
 }
@@ -360,12 +363,15 @@ pub async fn get_storefront_appearance(
 /// `POST /admin/store/appearance` — explicitly apply reversible presentation choices.
 pub async fn upsert_storefront_appearance(
     State(ctx): State<AdminStoreContext>,
+    Extension(claims): Extension<stheno_auth::JwtClaims>,
+    Extension(users): Extension<Arc<stheno_user::UserService>>,
     Json(input): Json<stheno_store::UpsertStorefrontAppearanceInput>,
-) -> Result<impl IntoResponse, HttpError> {
+) -> Result<impl IntoResponse, axum::response::Response> {
+    crate::appearance::require_branding_permission(&users, &claims).await?;
     let appearance = ctx
         .store_service
         .upsert_storefront_appearance(input)
         .await
-        .map_err(HttpError::from)?;
+        .map_err(|err| HttpError(err).into_response())?;
     Ok((StatusCode::OK, Json(json!({ "appearance": appearance }))))
 }

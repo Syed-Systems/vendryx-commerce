@@ -169,6 +169,7 @@ mod tests {
             super::super::ENTITLEMENT_EXPIRY_SCHEDULE,
             super::super::TRIAL_WARNING_SCHEDULE,
             super::super::NOTIFICATION_OUTBOX_SCHEDULE,
+            super::super::THEME_PURGE_SCHEDULE,
             super::super::QUOTA_RECONCILIATION_SCHEDULE,
         ] {
             let cron = Cron::new(expr)

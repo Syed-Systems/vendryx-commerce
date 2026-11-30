@@ -8,6 +8,8 @@ pub mod space_integration;
 pub mod tenant_layer;
 pub mod whatsapp_notifications;
 
+mod theme_purge;
+
 use axum::extract::{Request, State};
 use axum::http::{uri::Authority, HeaderValue, Method, StatusCode};
 use axum::middleware::Next;
@@ -813,6 +815,8 @@ pub const TRIAL_WARNING_SCHEDULE: &str = "*/15 * * * *";
 
 /// Drain a bounded number of durable notification intents every minute.
 pub const NOTIFICATION_OUTBOX_SCHEDULE: &str = "* * * * *";
+/// Drain the durable storefront hostname purge queue every minute.
+pub const THEME_PURGE_SCHEDULE: &str = "* * * * *";
 
 /// Daily at 01:00. Fetch FX rates for platform subscriptions.
 pub const FX_FETCH_SCHEDULE: &str = "0 1 * * *";
@@ -1048,6 +1052,16 @@ pub fn scheduled_jobs(
         },
     );
 
+    let purge_pool = pool.clone();
+    let purge_platform = platform.clone();
+    let cdn = Arc::new(stheno_cdn_cloudflare::CloudflareCdn::from_env());
+    let theme_purge = scheduler::Job::new("theme-purge", THEME_PURGE_SCHEDULE, move || {
+        let pool = purge_pool.clone();
+        let platform = purge_platform.clone();
+        let cdn = cdn.clone();
+        async move { theme_purge::deliver(&pool, &platform, &cdn).await }
+    });
+
     let fx_platform = platform.clone();
     let fx_fetch = scheduler::Job::new("fx-rate-fetch", FX_FETCH_SCHEDULE, move || {
         let platform = fx_platform.clone();
@@ -1067,6 +1081,7 @@ pub fn scheduled_jobs(
         entitlement_expiry,
         trial_warning,
         notification_outbox,
+        theme_purge,
         fx_fetch,
     ]
 }
@@ -1174,6 +1189,7 @@ impl AppServer {
         let stock_location_service = Arc::new(StockLocationService::new(pool.clone()));
         let sales_channel_service = Arc::new(SalesChannelService::new(pool.clone()));
         let store_service = Arc::new(StoreService::new(pool.clone()));
+        let theme_registry = Arc::new(stheno_storefront::themes::ThemeRegistry::load_configured());
         let promotion_service = Arc::new(PromotionService::new(pool.clone()));
         let auth_service =
             Arc::new(AuthService::new(pool.clone(), None).with_event_bus(context.events.clone()));
@@ -1360,6 +1376,17 @@ impl AppServer {
                 settings_service.clone(),
             ))
             .merge(admin_settings_routes(settings_service.clone()))
+            .merge(stheno_api_admin::appearance::admin_appearance_routes(
+                theme_registry.clone(),
+                store_service.clone(),
+                pool.clone(),
+                stheno_storefront::loaders::LoaderContext {
+                    product_service: product_service.clone(),
+                    pricing_service: pricing_service.clone(),
+                    inventory_service: inventory_service.clone(),
+                    region_service: region_service.clone(),
+                },
+            ))
             .merge(admin_home_routes(
                 order_service.clone(),
                 inventory_service.clone(),
@@ -1384,6 +1411,7 @@ impl AppServer {
                 workflows: workflow_store.clone(),
                 platform: Some(platform_service.clone()),
             }))
+            .layer(axum::Extension(user_service.clone()))
             .layer(axum::Extension(AdminQuotaContext {
                 entitlements: entitlements.clone(),
                 counter: QuotaCounter::new(pool.clone()),
@@ -1464,7 +1492,7 @@ impl AppServer {
             }))
             .merge(
                 if std::env::var("STHENO_ENGINE_STOREFRONT").as_deref() == Ok("1") {
-                    stheno_storefront::storefront_router(stheno_storefront::StorefrontContext {
+                    stheno_storefront::storefront_router_with_registry(stheno_storefront::StorefrontContext {
                         store_service: store_service.clone(),
                         loaders: stheno_storefront::loaders::LoaderContext {
                             product_service: product_service.clone(),
@@ -1472,7 +1500,7 @@ impl AppServer {
                             inventory_service: inventory_service.clone(),
                             region_service: region_service.clone(),
                         },
-                    })
+                    }, theme_registry.clone())
                 } else {
                     Router::new()
                 },
