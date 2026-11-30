@@ -28,7 +28,7 @@ env:
 jobs:
   resilience:
     name: Soak and restore drill
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, space]
     timeout-minutes: 120
 
     services:

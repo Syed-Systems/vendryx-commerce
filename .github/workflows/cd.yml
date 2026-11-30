@@ -48,7 +48,7 @@ jobs:
 
   verify:
     name: Verify CI is green for this commit
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, space]
     timeout-minutes: 5
     outputs:
       sha: ${{ steps.resolve.outputs.sha }}
@@ -100,7 +100,7 @@ jobs:
 
   image:
     name: Build and publish image
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, space]
     needs: verify
     timeout-minutes: 40
     outputs:
@@ -151,7 +151,7 @@ jobs:
 
   staging:
     name: Deploy staging
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, space]
     needs: [verify, image]
     if: needs.verify.outputs.target == 'staging'
     environment:
@@ -230,7 +230,7 @@ jobs:
 
   production:
     name: Deploy production
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, space]
     needs: [verify, image]
     if: needs.verify.outputs.target == 'production'
     environment:
