@@ -1,0 +1,112 @@
+{% extends "layout.html.j2" %}
+{% block scripts %}
+  <script src="{{ "islands/hero-canvas.js" | asset_url }}" defer></script>
+  <script src="{{ "islands/specs-canvas.js" | asset_url }}" defer></script>
+{% endblock %}
+{% block content %}
+<main>
+  <section id="hero" class="hero">
+    <canvas class="hero__canvas" data-hv-hero-canvas aria-hidden="true"></canvas>
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow">{{ store.name }}</p>
+        <h1>{{ sections.hero.settings.heading }}</h1>
+        <p class="hero__description">{{ sections.hero.settings.subheading }}</p>
+        <div class="hero__actions">
+          <a class="button button--primary" href="{{ routes.listing }}">{{ sections.hero.settings.cta_label }}</a>
+          <a class="button button--ghost" href="#showcase">
+            <span>{{ sections.hero.settings.secondary_cta_label }}</span>
+            <svg viewBox="0 0 256 256" fill="none" aria-hidden="true">
+              <line x1="64" y1="64" x2="192" y2="192" stroke="currentColor" stroke-width="20" stroke-linecap="round"/>
+              <polyline points="88 192 192 192 192 88" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+      <div class="hero__stage" data-hv-tilt-stage>
+        <div class="hero__media" data-hv-tilt-card>
+          {% if sections.hero.settings.image %}
+          <img src="{{ sections.hero.settings.image | image_url(1280) }}" alt="{{ sections.hero.settings.heading }}">
+          {% else %}
+          <div class="hero__art" aria-hidden="true"><span class="hero__art-shape"></span></div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if sections.showcase.settings.show %}
+  <section id="showcase" class="showcase-section">
+    <div class="showcase-viewport">
+      {% if sections.showcase.settings.image %}
+      <img class="showcase-img" src="{{ sections.showcase.settings.image | image_url(1280) }}" alt="{{ sections.showcase.settings.heading }}">
+      {% endif %}
+      <div class="showcase-scrim" aria-hidden="true"></div>
+      <div class="container showcase-hud">
+        <div class="showcase-caption">
+          <h2>{{ sections.showcase.settings.heading }}</h2>
+          <p>{{ sections.showcase.settings.subheading }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if sections.craft.settings.show %}
+  <section id="craft" class="bento-section">
+    <div class="container">
+      <div class="section-header-stack">
+        <h2 class="section-title">{{ sections.craft.settings.heading }}</h2>
+      </div>
+      <div class="bento-grid">
+        <article class="bento-tile bento-tall">
+          {% if sections.craft.settings.tile_one_image %}
+          <img class="bento-img" src="{{ sections.craft.settings.tile_one_image | image_url(960) }}" alt="{{ sections.craft.settings.tile_one_title }}">
+          {% endif %}
+          <div class="{% if sections.craft.settings.tile_one_image %}bento-footer{% else %}bento-footer-plain{% endif %}">
+            <h3 class="bento-title">{{ sections.craft.settings.tile_one_title }}</h3>
+            <p class="bento-sub">{{ sections.craft.settings.tile_one_sub }}</p>
+          </div>
+        </article>
+        <article class="bento-tile bento-top">
+          {% if sections.craft.settings.tile_two_image %}
+          <img class="bento-img" src="{{ sections.craft.settings.tile_two_image | image_url(640) }}" alt="{{ sections.craft.settings.tile_two_title }}">
+          {% endif %}
+          <div class="{% if sections.craft.settings.tile_two_image %}bento-footer{% else %}bento-footer-plain{% endif %}">
+            <h3 class="bento-title">{{ sections.craft.settings.tile_two_title }}</h3>
+            <p class="bento-sub">{{ sections.craft.settings.tile_two_sub }}</p>
+          </div>
+        </article>
+        <article class="bento-tile bento-bottom">
+          <canvas class="specs-canvas" data-hv-specs-canvas aria-label="{{ sections.craft.settings.tile_three_title }}"></canvas>
+          <div class="bento-footer-specs">
+            <div>
+              <h3 class="bento-title">{{ sections.craft.settings.tile_three_title }}</h3>
+              <p class="bento-sub">{{ sections.craft.settings.tile_three_sub }}</p>
+            </div>
+            <span class="spec-readout">{{ sections.craft.settings.tile_three_badge }}</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if collection.products %}
+  <section id="collection" class="container catalog-section" aria-labelledby="featured-products">
+    <header class="section-heading">
+      <div>
+        <h2 id="featured-products" class="section-title">{{ sections.featured_collection.settings.heading }}</h2>
+        <p class="section-sub">{{ sections.featured_collection.settings.subheading }}</p>
+      </div>
+      <a class="button button--ghost" href="{{ routes.listing }}">{{ sections.featured_collection.settings.cta_label }}</a>
+    </header>
+    <div class="product-grid">
+      {% for product in collection.products %}
+      {% include "partials/product-card.html.j2" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
