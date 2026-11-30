@@ -300,7 +300,7 @@ jobs:
     steps:
       - name: Verify every stage passed
         run: |
-          results='${{ join(needs.*.result, " ") }}'
+          results="${{ join(needs.*.result, ' ') }}"
           echo "stage results: $results"
           for r in $results; do
             [ "$r" = "success" ] || { echo "FAIL: a stage reported '$r'." >&2; exit 1; }
