@@ -1,0 +1,29 @@
+{% set price_variant = product.variants[0] if product.variants else none %}
+{% set is_sale = price_variant and price_variant.calculated_price and price_variant.calculated_price.calculated_price and price_variant.calculated_price.calculated_price.price_list_type == "sale" %}
+<article class="product-card" data-card-style="{{ settings.card_style }}" data-image-aspect="{{ settings.image_aspect }}">
+  <a class="product-card__link" href="{{ routes.product(product.handle) }}">
+    <div class="product-card__media">
+      {% if product.thumbnail %}
+      <img src="{{ product.thumbnail | image_url(640) }}" alt="{{ product.title }}">
+      {% else %}
+      <div class="product-media-placeholder" aria-hidden="true"></div>
+      {% endif %}
+      {% if is_sale %}
+      <div class="product-card__badges">
+        <span class="badge-tag badge-tag--sale">Sale</span>
+      </div>
+      {% endif %}
+    </div>
+    <div class="product-card__body">
+      <div class="product-card__header">
+        <h2>{{ product.title }}</h2>
+        {% include "partials/price.html.j2" %}
+      </div>
+      {% if product.variants and (product.variants | length) > 1 %}
+      <div class="product-card__meta">
+        <span>{{ product.variants | length }} options</span>
+      </div>
+      {% endif %}
+    </div>
+  </a>
+</article>
