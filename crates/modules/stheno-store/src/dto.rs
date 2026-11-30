@@ -112,7 +112,36 @@ pub struct UpsertStorefrontAppearanceInput {
     pub product_image_aspect: Option<String>,
 }
 
+/// Merchant-authored storefront content page (about, privacy policy, terms, etc.).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StorePageDTO {
+    pub id: Id<StorePageDTO>,
+    pub handle: String,
+    pub title: String,
+    pub body: String,
+    pub published: bool,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct CreateStorePageInput {
+    pub handle: String,
+    pub title: String,
+    pub body: String,
+    pub published: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct UpdateStorePageInput {
+    pub handle: Option<String>,
+    pub title: Option<String>,
+    pub body: Option<String>,
+    pub published: Option<bool>,
+}
+
 // Medusa id prefixes for this module's entities (ADR-010).
 stheno_types::prefixed_id! {
     StoreDTO => "store",
+    StorePageDTO => "spage",
 }

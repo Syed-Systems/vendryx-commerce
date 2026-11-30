@@ -58,10 +58,13 @@ pub fn public_cache_headers(
     headers
 }
 
-/// Formats one public cache tag for the supported catalog entity types.
+/// Formats one public cache tag for the supported catalog and content entity types.
 pub fn entity_tag(tenant_id: &str, entity: &str, id: &str) -> Option<String> {
     if !valid_atom(tenant_id)
-        || !matches!(entity, "product" | "collection" | "category" | "region")
+        || !matches!(
+            entity,
+            "product" | "collection" | "category" | "region" | "page"
+        )
         || id.is_empty()
         || id.len() > 900
     {
@@ -162,6 +165,23 @@ mod tests {
         assert_eq!(
             entity_tag("ten_abc", "product", "শার্ট").as_deref(),
             Some("tenant:ten_abc:product:%E0%A6%B6%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%9F")
+        );
+    }
+
+    #[test]
+    fn page_entity_tag_is_supported_without_listing_tag() {
+        assert_eq!(
+            entity_tag("ten_abc", "page", "about").as_deref(),
+            Some("tenant:ten_abc:page:about")
+        );
+        let headers = public_cache_headers("ten_abc", &[("page", "privacy-policy")], false);
+        assert_eq!(
+            headers.get("cache-tag").and_then(|v| v.to_str().ok()),
+            Some("tenant:ten_abc:page:privacy-policy")
+        );
+        assert_eq!(
+            headers.get("surrogate-key").and_then(|v| v.to_str().ok()),
+            Some("tenant:ten_abc:page:privacy-policy")
         );
     }
 }

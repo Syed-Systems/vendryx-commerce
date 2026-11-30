@@ -11,7 +11,215 @@ use stheno_db::{
 use stheno_types::{Error, Id, Result};
 
 use crate::dto::*;
-use crate::models::{Store, StoreCurrency, StoreLocale, TenantBranding};
+use crate::models::{Store, StoreCurrency, StoreLocale, StorePage, TenantBranding};
+
+const MAX_STORE_PAGE_BODY_CHARS: usize = 60_000;
+
+fn is_valid_store_page_handle(handle: &str) -> bool {
+    let bytes = handle.as_bytes();
+    (1..=64).contains(&bytes.len())
+        && (bytes[0].is_ascii_lowercase() || bytes[0].is_ascii_digit())
+        && bytes[1..]
+            .iter()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || *byte == b'-')
+}
+
+fn validate_store_page_handle(handle: &str) -> Result<()> {
+    if !is_valid_store_page_handle(handle) {
+        return Err(Error::Invalid {
+            code: "invalid_store_page_handle",
+            message: "handle must match ^[a-z0-9][a-z0-9-]{0,63}$".to_string(),
+            field: Some("handle".to_string()),
+        });
+    }
+    Ok(())
+}
+
+fn validate_store_page_title(title: &str) -> Result<()> {
+    let char_len = title.chars().count();
+    if title.trim().is_empty() || !(1..=120).contains(&char_len) {
+        return Err(Error::Invalid {
+            code: "invalid_store_page_title",
+            message: "title must be between 1 and 120 characters".to_string(),
+            field: Some("title".to_string()),
+        });
+    }
+    Ok(())
+}
+
+fn invalid_richtext(reason: &str) -> Error {
+    Error::Invalid {
+        code: "invalid_richtext",
+        message: format!("body contains unsafe richtext: {reason}"),
+        field: Some("body".to_string()),
+    }
+}
+
+fn is_safe_richtext_url(value: &str) -> bool {
+    if value.is_empty()
+        || value.contains('\\')
+        || value.contains('"')
+        || value.contains('\'')
+        || value
+            .chars()
+            .any(|character| character.is_whitespace() || character.is_control())
+    {
+        return false;
+    }
+
+    if value.starts_with('/') {
+        return !value.starts_with("//");
+    }
+
+    let Some(authority_and_path) = value.strip_prefix("https://") else {
+        return false;
+    };
+    let authority = authority_and_path
+        .split(['/', '?', '#'])
+        .next()
+        .unwrap_or_default();
+    if authority.is_empty()
+        || authority.starts_with(':')
+        || authority.contains('@')
+        || authority.contains('&')
+    {
+        return false;
+    }
+
+    if authority.starts_with('[') {
+        let Some(close) = authority.find(']') else {
+            return false;
+        };
+        if close == 1 {
+            return false;
+        }
+        let remainder = &authority[close + 1..];
+        return remainder.is_empty()
+            || (remainder.starts_with(':') && remainder[1..].parse::<u16>().is_ok());
+    }
+
+    let (host, port) = match authority.rsplit_once(':') {
+        Some((host, port)) if !host.contains(':') => (host, Some(port)),
+        Some(_) => return false,
+        None => (authority, None),
+    };
+    !host.is_empty()
+        && host != "."
+        && host.strip_prefix('.').is_none()
+        && host.strip_suffix('.').is_none()
+        && !host.contains("..")
+        && port.map(|port| port.parse::<u16>().is_ok()).unwrap_or(true)
+}
+
+fn anchor_href(tag: &str) -> Option<&str> {
+    let attribute = tag.strip_prefix("a href=")?;
+    let quote = attribute.as_bytes().first().copied()?;
+    if quote != b'"' && quote != b'\'' {
+        return None;
+    }
+    let value = &attribute[1..];
+    let end = value.find(char::from(quote))?;
+    if !value[end + 1..].is_empty() {
+        return None;
+    }
+    Some(&value[..end])
+}
+
+fn push_escaped_text(out: &mut String, text: &str) {
+    for ch in text.chars() {
+        if ch == '>' {
+            out.push_str("&gt;");
+        } else {
+            out.push(ch);
+        }
+    }
+}
+
+/// Validates and normalizes store-page richtext against the storefront allowlist
+/// (`<p>`, `<strong>`, `<em>`, `<a href="https://...|/...">` only).
+pub fn sanitize_richtext(input: &str) -> Result<String> {
+    if input.chars().count() > MAX_STORE_PAGE_BODY_CHARS {
+        return Err(Error::Invalid {
+            code: "invalid_store_page_body",
+            message: format!("body must be at most {MAX_STORE_PAGE_BODY_CHARS} characters"),
+            field: Some("body".to_string()),
+        });
+    }
+
+    let mut offset = 0;
+    let mut open_tags: Vec<&'static str> = Vec::new();
+    let mut out = String::with_capacity(input.len());
+
+    while offset < input.len() {
+        let Some(relative_start) = input[offset..].find('<') else {
+            push_escaped_text(&mut out, &input[offset..]);
+            break;
+        };
+        push_escaped_text(&mut out, &input[offset..offset + relative_start]);
+        offset += relative_start;
+
+        let tail = &input[offset..];
+        let Some(relative_end) = tail.find('>') else {
+            return Err(invalid_richtext("tag is not closed"));
+        };
+        let tag = &tail[1..relative_end];
+
+        if let Some(closing) = tag.strip_prefix('/') {
+            if !matches!(closing, "p" | "strong" | "em" | "a") {
+                return Err(invalid_richtext("tag is not allowed"));
+            }
+            match open_tags.pop() {
+                Some(open) if open == closing => {
+                    out.push_str("</");
+                    out.push_str(closing);
+                    out.push('>');
+                }
+                _ => return Err(invalid_richtext("closing tag does not match an open tag")),
+            }
+        } else if matches!(tag, "p" | "strong" | "em") {
+            if tag == "p" && open_tags.contains(&"p") {
+                return Err(invalid_richtext("paragraph tags cannot be nested"));
+            }
+            open_tags.push(match tag {
+                "p" => "p",
+                "strong" => "strong",
+                _ => "em",
+            });
+            out.push('<');
+            out.push_str(tag);
+            out.push('>');
+        } else if let Some(href) = anchor_href(tag) {
+            if open_tags.contains(&"a") {
+                return Err(invalid_richtext("anchor tags cannot be nested"));
+            }
+            let path = href.split(['?', '#']).next().unwrap_or_default();
+            if !is_safe_richtext_url(href) || (href.starts_with('/') && path.contains('&')) {
+                return Err(invalid_richtext("anchor href is not a safe URL"));
+            }
+            open_tags.push("a");
+            out.push_str("<a href=\"");
+            out.push_str(href);
+            out.push_str("\">");
+        } else {
+            return Err(invalid_richtext("tag or attribute is not allowed"));
+        }
+
+        offset += relative_end + 1;
+    }
+
+    if !open_tags.is_empty() {
+        return Err(invalid_richtext("tag is not closed"));
+    }
+    if out.chars().count() > MAX_STORE_PAGE_BODY_CHARS {
+        return Err(Error::Invalid {
+            code: "invalid_store_page_body",
+            message: format!("body must be at most {MAX_STORE_PAGE_BODY_CHARS} characters"),
+            field: Some("body".to_string()),
+        });
+    }
+
+    Ok(out)
+}
 
 fn validate_storefront_appearance(input: &UpsertStorefrontAppearanceInput) -> Result<()> {
     fn check(value: &Option<String>, field: &'static str, allowed: &[&str]) -> Result<()> {
@@ -174,6 +382,7 @@ pub struct StoreService {
     currencies: PgCrudRepository<StoreCurrency>,
     locales: PgCrudRepository<StoreLocale>,
     branding: PgCrudRepository<TenantBranding>,
+    pages: PgCrudRepository<StorePage>,
 }
 
 impl StoreService {
@@ -183,7 +392,8 @@ impl StoreService {
             stores: PgCrudRepository::new(pool.clone()),
             currencies: PgCrudRepository::new(pool.clone()),
             locales: PgCrudRepository::new(pool.clone()),
-            branding: PgCrudRepository::new(pool),
+            branding: PgCrudRepository::new(pool.clone()),
+            pages: PgCrudRepository::new(pool),
         }
     }
 
@@ -718,6 +928,217 @@ impl StoreService {
             color_surface: b.color_surface.clone(),
             color_text: b.color_text.clone(),
             updated_at: Some(b.updated_at),
+        }
+    }
+
+    // ── Store Pages (T4.10) ────────────────────────────────────────────────
+
+    /// List all non-deleted store pages for the current tenant.
+    pub async fn list_store_pages(&self) -> Result<Vec<StorePageDTO>> {
+        let filter = FilterSpec::new()
+            .with_predicate("deleted_at", FilterOp::IsNull)
+            .with_order("handle", OrderDirection::Asc)
+            .with_pagination(0, stheno_db::MAX_PAGE_LIMIT);
+        let rows = self.pages.list(None, &filter).await?;
+        Ok(rows.into_iter().map(Self::to_store_page_dto).collect())
+    }
+
+    /// Retrieve a non-deleted store page by id (for Admin).
+    pub async fn get_store_page(&self, id: &str) -> Result<StorePageDTO> {
+        let page = self.pages.retrieve(None, id).await?;
+        Ok(Self::to_store_page_dto(page))
+    }
+
+    /// Retrieve a published, non-deleted store page by handle (for Storefront / Store API).
+    ///
+    /// Unpublished or missing pages return `Error::NotFound` so callers never leak drafts.
+    pub async fn get_published_store_page_by_handle(&self, handle: &str) -> Result<StorePageDTO> {
+        if !is_valid_store_page_handle(handle) {
+            return Err(Error::NotFound {
+                entity: "store_page",
+                id: handle.to_string(),
+            });
+        }
+        let filter = FilterSpec::new()
+            .with_predicate("handle", FilterOp::Eq(handle.to_string()))
+            .with_predicate("deleted_at", FilterOp::IsNull)
+            .with_pagination(0, 1);
+        let mut rows = self.pages.list(None, &filter).await?;
+        let Some(mut page) = rows.pop().filter(|p| p.published) else {
+            return Err(Error::NotFound {
+                entity: "store_page",
+                id: handle.to_string(),
+            });
+        };
+        page.body = sanitize_richtext(&page.body)?;
+        Ok(Self::to_store_page_dto(page))
+    }
+
+    /// Create a store page in its own transaction.
+    pub async fn create_store_page(&self, input: CreateStorePageInput) -> Result<StorePageDTO> {
+        self.create_store_page_inner(None, input).await
+    }
+
+    /// Create a store page using the caller's tenant-scoped transaction connection.
+    pub async fn create_store_page_on(
+        &self,
+        conn: &mut AsyncPgConnection,
+        input: CreateStorePageInput,
+    ) -> Result<StorePageDTO> {
+        self.create_store_page_inner(Some(conn), input).await
+    }
+
+    /// Update a store page in its own transaction.
+    pub async fn update_store_page(
+        &self,
+        id: &str,
+        input: UpdateStorePageInput,
+    ) -> Result<StorePageDTO> {
+        self.update_store_page_inner(None, id, input).await
+    }
+
+    /// Update a store page using the caller's tenant-scoped transaction connection.
+    pub async fn update_store_page_on(
+        &self,
+        conn: &mut AsyncPgConnection,
+        id: &str,
+        input: UpdateStorePageInput,
+    ) -> Result<StorePageDTO> {
+        self.update_store_page_inner(Some(conn), id, input).await
+    }
+
+    /// Soft-delete a store page in its own transaction.
+    pub async fn delete_store_page(&self, id: &str) -> Result<()> {
+        self.delete_store_page_inner(None, id).await
+    }
+
+    /// Soft-delete a store page using the caller's tenant-scoped transaction connection.
+    pub async fn delete_store_page_on(&self, conn: &mut AsyncPgConnection, id: &str) -> Result<()> {
+        self.delete_store_page_inner(Some(conn), id).await
+    }
+
+    async fn create_store_page_inner(
+        &self,
+        conn: Option<&mut AsyncPgConnection>,
+        input: CreateStorePageInput,
+    ) -> Result<StorePageDTO> {
+        validate_store_page_handle(&input.handle)?;
+        validate_store_page_title(&input.title)?;
+        let body = sanitize_richtext(&input.body)?;
+        let now = Utc::now();
+        let page = StorePage {
+            id: Id::new(),
+            handle: input.handle,
+            title: input.title,
+            body,
+            published: input.published.unwrap_or(false),
+            created_at: now,
+            updated_at: now,
+            deleted_at: None,
+        };
+        let created = match conn {
+            Some(c) => {
+                let mut c_ref: Conn<'_> = c;
+                self.pages.create(Some(&mut c_ref), page).await?
+            }
+            None => self.pages.create(None, page).await?,
+        };
+        Ok(Self::to_store_page_dto(created))
+    }
+
+    async fn update_store_page_inner(
+        &self,
+        mut conn: Option<&mut AsyncPgConnection>,
+        id: &str,
+        input: UpdateStorePageInput,
+    ) -> Result<StorePageDTO> {
+        let mut existing = match conn.as_deref_mut() {
+            Some(c) => {
+                let mut c_ref: Conn<'_> = c;
+                self.pages.retrieve(Some(&mut c_ref), id).await?
+            }
+            None => self.pages.retrieve(None, id).await?,
+        };
+
+        if let Some(handle) = input.handle {
+            validate_store_page_handle(&handle)?;
+            if handle != existing.handle {
+                let conflict_filter = FilterSpec::new()
+                    .with_predicate("handle", FilterOp::Eq(handle.clone()))
+                    .with_predicate("deleted_at", FilterOp::IsNull)
+                    .with_pagination(0, 1);
+                let conflicts = match conn.as_deref_mut() {
+                    Some(c) => {
+                        let mut c_ref: Conn<'_> = c;
+                        self.pages.list(Some(&mut c_ref), &conflict_filter).await?
+                    }
+                    None => self.pages.list(None, &conflict_filter).await?,
+                };
+                if conflicts.iter().any(|p| p.id != existing.id) {
+                    return Err(Error::Conflict {
+                        code: "entity_already_exists",
+                        message: format!("store_page with handle '{handle}' already exists"),
+                    });
+                }
+            }
+            existing.handle = handle;
+        }
+        if let Some(title) = input.title {
+            validate_store_page_title(&title)?;
+            existing.title = title;
+        }
+        if let Some(body) = input.body {
+            existing.body = sanitize_richtext(&body)?;
+        }
+        if let Some(published) = input.published {
+            existing.published = published;
+        }
+        existing.updated_at = Utc::now();
+
+        let page_id = existing.id.to_string();
+        let updated = match conn {
+            Some(c) => {
+                let mut c_ref: Conn<'_> = c;
+                self.pages
+                    .update(Some(&mut c_ref), &page_id, existing)
+                    .await?
+            }
+            None => self.pages.update(None, &page_id, existing).await?,
+        };
+        Ok(Self::to_store_page_dto(updated))
+    }
+
+    async fn delete_store_page_inner(
+        &self,
+        mut conn: Option<&mut AsyncPgConnection>,
+        id: &str,
+    ) -> Result<()> {
+        let existing = match conn.as_deref_mut() {
+            Some(c) => {
+                let mut c_ref: Conn<'_> = c;
+                self.pages.retrieve(Some(&mut c_ref), id).await?
+            }
+            None => self.pages.retrieve(None, id).await?,
+        };
+        let page_id = existing.id.to_string();
+        match conn {
+            Some(c) => {
+                let mut c_ref: Conn<'_> = c;
+                self.pages.soft_delete(Some(&mut c_ref), &page_id).await
+            }
+            None => self.pages.soft_delete(None, &page_id).await,
+        }
+    }
+
+    fn to_store_page_dto(page: StorePage) -> StorePageDTO {
+        StorePageDTO {
+            id: Id::from_ulid(page.id.ulid()),
+            handle: page.handle,
+            title: page.title,
+            body: page.body,
+            published: page.published,
+            created_at: page.created_at,
+            updated_at: page.updated_at,
         }
     }
 }

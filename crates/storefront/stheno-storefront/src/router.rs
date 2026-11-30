@@ -1,7 +1,7 @@
-use crate::{assets, cache, filters, loaders, render, themes, tokens};
+use crate::{assets, cache, filters, loaders, region, render, store_api::StoreApi, themes, tokens};
 use axum::{
     extract::{Extension, OriginalUri, Path, Query, State},
-    http::{HeaderName, HeaderValue, StatusCode},
+    http::{header, HeaderMap, HeaderName, HeaderValue, StatusCode},
     response::{Html, IntoResponse, Response},
     routing::get,
     Router,
@@ -27,6 +27,7 @@ use themes::{LoadedTheme, ThemeRegistry};
 pub struct StorefrontContext {
     pub store_service: Arc<StoreService>,
     pub loaders: LoaderContext,
+    pub store_api: Option<StoreApi>,
 }
 
 struct RouterState {
@@ -65,11 +66,14 @@ pub fn storefront_router_with_registry(
     });
 
     Router::new()
+        .route("/", get(root_redirect))
         .route("/{country}", get(home))
         .route("/{country}/store", get(listing))
         .route("/{country}/categories/{*handle}", get(category))
         .route("/{country}/collections/{handle}", get(collection))
         .route("/{country}/products/{handle}", get(product))
+        .route("/{country}/about", get(about_page))
+        .route("/{country}/policies/{handle}", get(policy_page))
         .with_state(state)
         .merge(assets::asset_router(registry))
 }
@@ -88,10 +92,12 @@ struct PageData {
     region: loaders::RegionData,
     title: Option<String>,
     description: Option<String>,
+    body: Option<String>,
     products: Vec<StoreProduct>,
     product: Option<StoreProduct>,
     pagination: serde_json::Value,
     listing_entity: Option<(&'static str, String)>,
+    store_page_handle: Option<String>,
 }
 
 impl PageData {
@@ -107,10 +113,12 @@ impl PageData {
             region: data.region,
             title,
             description: None,
+            body: None,
             products: data.products,
             product: None,
             pagination,
             listing_entity: None,
+            store_page_handle: None,
         }
     }
 
@@ -119,11 +127,51 @@ impl PageData {
             region,
             title: Some(product.product.title.clone()),
             description: product.product.description.clone(),
+            body: None,
             products: Vec::new(),
             product: Some(product),
             pagination: serde_json::Value::Null,
             listing_entity: None,
+            store_page_handle: None,
         }
+    }
+
+    fn store_page(
+        region: loaders::RegionData,
+        title: String,
+        body: String,
+        handle: String,
+    ) -> Self {
+        Self {
+            region,
+            title: Some(title),
+            description: None,
+            body: Some(body),
+            products: Vec::new(),
+            product: None,
+            pagination: serde_json::Value::Null,
+            listing_entity: None,
+            store_page_handle: Some(handle),
+        }
+    }
+}
+
+async fn root_redirect(State(state): State<Arc<RouterState>>, headers: HeaderMap) -> Response {
+    let cf_ipcountry = headers
+        .get("cf-ipcountry")
+        .and_then(|value| value.to_str().ok());
+    match region::resolve_root_country(&state.ctx.loaders.region_service, cf_ipcountry).await {
+        Ok(Some(country)) => {
+            let location = match HeaderValue::from_str(&format!("/{country}")) {
+                Ok(value) => value,
+                Err(error) => return internal_error(error),
+            };
+            let mut response_headers = cache::private_headers();
+            response_headers.insert(header::LOCATION, location);
+            (StatusCode::TEMPORARY_REDIRECT, response_headers).into_response()
+        }
+        Ok(None) => (StatusCode::SERVICE_UNAVAILABLE, cache::private_headers()).into_response(),
+        Err(error) => internal_error(error),
     }
 }
 
@@ -133,10 +181,13 @@ async fn home(
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
 ) -> Response {
+    if region::is_file_like_segment(&country) {
+        return not_found();
+    }
     if state.environments.is_empty() {
         return match loaders::resolve_region(&state.ctx.loaders, &country).await {
             Ok(_) => skeleton(&state.ctx).await,
-            Err(error) => loader_response(error),
+            Err(error) => loader_response(&state, uri.path(), &entitlements, error).await,
         };
     }
     match loaders::load_home(&state.ctx.loaders, &country).await {
@@ -150,7 +201,7 @@ async fn home(
             )
             .await
         }
-        Err(error) => loader_response(error),
+        Err(error) => loader_response(&state, uri.path(), &entitlements, error).await,
     }
 }
 
@@ -161,6 +212,9 @@ async fn listing(
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
 ) -> Response {
+    if region::is_file_like_segment(&country) {
+        return not_found();
+    }
     if state.environments.is_empty() {
         return not_found();
     }
@@ -175,7 +229,7 @@ async fn listing(
             )
             .await
         }
-        Err(error) => loader_response(error),
+        Err(error) => loader_response(&state, uri.path(), &entitlements, error).await,
     }
 }
 
@@ -186,6 +240,9 @@ async fn category(
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
 ) -> Response {
+    if region::is_file_like_segment(&country) {
+        return not_found();
+    }
     if state.environments.is_empty() {
         return not_found();
     }
@@ -195,7 +252,7 @@ async fn category(
             page.listing_entity = Some(("category", data.category.id.to_string()));
             render_page(&state, uri.path(), &entitlements, "collection", page).await
         }
-        Err(error) => loader_response(error),
+        Err(error) => loader_response(&state, uri.path(), &entitlements, error).await,
     }
 }
 
@@ -206,6 +263,9 @@ async fn collection(
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
 ) -> Response {
+    if region::is_file_like_segment(&country) {
+        return not_found();
+    }
     if state.environments.is_empty() {
         return not_found();
     }
@@ -216,7 +276,7 @@ async fn collection(
             page.listing_entity = Some(("collection", data.collection.id));
             render_page(&state, uri.path(), &entitlements, "collection", page).await
         }
-        Err(error) => loader_response(error),
+        Err(error) => loader_response(&state, uri.path(), &entitlements, error).await,
     }
 }
 
@@ -226,6 +286,9 @@ async fn product(
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
 ) -> Response {
+    if region::is_file_like_segment(&country) {
+        return not_found();
+    }
     if state.environments.is_empty() {
         return not_found();
     }
@@ -240,8 +303,69 @@ async fn product(
             )
             .await
         }
-        Err(error) => loader_response(error),
+        Err(error) => loader_response(&state, uri.path(), &entitlements, error).await,
     }
+}
+
+async fn about_page(
+    State(state): State<Arc<RouterState>>,
+    Path(country): Path<String>,
+    Extension(entitlements): Extension<Arc<Entitlements>>,
+    OriginalUri(uri): OriginalUri,
+) -> Response {
+    render_store_page(&state, &country, "about", &entitlements, uri.path()).await
+}
+
+async fn policy_page(
+    State(state): State<Arc<RouterState>>,
+    Path((country, handle)): Path<(String, String)>,
+    Extension(entitlements): Extension<Arc<Entitlements>>,
+    OriginalUri(uri): OriginalUri,
+) -> Response {
+    render_store_page(&state, &country, &handle, &entitlements, uri.path()).await
+}
+
+async fn render_store_page(
+    state: &RouterState,
+    country: &str,
+    handle: &str,
+    entitlements: &Entitlements,
+    path: &str,
+) -> Response {
+    if region::is_file_like_segment(country) {
+        return not_found();
+    }
+    if state.environments.is_empty() {
+        return not_found();
+    }
+    let region_data = match loaders::resolve_region(&state.ctx.loaders, country).await {
+        Ok(region_data) => region_data,
+        Err(error) => return loader_response(state, path, entitlements, error).await,
+    };
+    let page = match state
+        .ctx
+        .store_service
+        .get_published_store_page_by_handle(handle)
+        .await
+    {
+        Ok(page) => page,
+        Err(stheno_types::Error::NotFound { .. }) => {
+            return render_not_found(state, path, entitlements).await;
+        }
+        Err(error) => return internal_error(error),
+    };
+    let sanitized_body = match stheno_store::sanitize_richtext(&page.body) {
+        Ok(body) => body,
+        Err(error) => return internal_error(error),
+    };
+    render_page(
+        state,
+        path,
+        entitlements,
+        "page",
+        PageData::store_page(region_data, page.title, sanitized_body, page.handle),
+    )
+    .await
 }
 
 async fn render_page(
@@ -298,13 +422,20 @@ async fn render_page(
     if let Some((kind, id)) = &page.listing_entity {
         entities.push((kind, id.as_str()));
     }
+    if let Some(handle) = &page.store_page_handle {
+        entities.push(("page", handle.as_str()));
+    }
     entities.extend(
         page.products
             .iter()
             .chain(page.product.iter())
             .map(|product| ("product", product.product.handle.as_str())),
     );
-    let mut headers = cache::page_headers(&tenant_id, &entities, template != "product");
+    let mut headers = cache::page_headers(
+        &tenant_id,
+        &entities,
+        template != "product" && template != "page",
+    );
     headers.insert(HeaderName::from_static("content-security-policy"), csp);
     match render_template(
         environment,
@@ -378,6 +509,7 @@ fn render_template(
                 page => context! {
                     title => page.title.as_deref().unwrap_or(&store_name),
                     description => page.description,
+                    body => page.body.map(Value::from_safe_string),
                     canonical => path,
                 },
                 settings => Serde(settings),
@@ -419,10 +551,12 @@ pub async fn preview_theme(
             },
             title: None,
             description: None,
+            body: None,
             products: Vec::new(),
             product: None,
             pagination: JsonValue::Null,
             listing_entity: None,
+            store_page_handle: None,
         }
     };
     let path = format!("/{}", page.region.country_code);
@@ -495,10 +629,93 @@ async fn skeleton(ctx: &StorefrontContext) -> Response {
     }
 }
 
-fn loader_response(error: LoaderError) -> Response {
+async fn loader_response(
+    state: &RouterState,
+    path: &str,
+    entitlements: &Entitlements,
+    error: LoaderError,
+) -> Response {
     match error {
-        LoaderError::NotFound { .. } => not_found(),
+        LoaderError::NotFound { .. } => render_not_found(state, path, entitlements).await,
         LoaderError::Engine(error) => internal_error(error),
+    }
+}
+
+async fn render_not_found(
+    state: &RouterState,
+    path: &str,
+    entitlements: &Entitlements,
+) -> Response {
+    if state.environments.is_empty() {
+        return not_found();
+    }
+    let Ok(active) = state.ctx.store_service.read_active_theme_setting().await else {
+        return not_found();
+    };
+    let selected = active.as_ref().and_then(|setting| {
+        state
+            .registry
+            .get(&setting.theme_id)
+            .map(|theme| (theme, &setting.values))
+    });
+    let defaults = JsonValue::Null;
+    let Some((theme, values)) = selected.or_else(|| {
+        state
+            .registry
+            .get("_starter")
+            .map(|theme| (theme, &defaults))
+    }) else {
+        return not_found();
+    };
+    let Some(environment) = state.environments.get(theme.id()) else {
+        return not_found();
+    };
+    if environment.get_template("404.html.j2").is_err() {
+        return not_found();
+    }
+    let Ok(branding) = state.ctx.store_service.get_branding().await else {
+        return not_found();
+    };
+    let merged = tokens::merge(theme.manifest(), values);
+    let css = tokens::style_block(theme.manifest(), &merged);
+    let hash = STANDARD.encode(Sha256::digest(css.as_bytes()));
+    let Ok(csp) = HeaderValue::from_str(&format!(
+        "default-src 'self'; script-src 'self'; style-src 'self' 'sha256-{hash}'; img-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    )) else {
+        return not_found();
+    };
+    let mut headers = cache::private_headers();
+    headers.insert(HeaderName::from_static("content-security-policy"), csp);
+    let page = PageData {
+        region: loaders::RegionData {
+            id: String::new(),
+            country_code: String::new(),
+            currency_code: String::new(),
+        },
+        title: Some("Page not found".to_owned()),
+        description: None,
+        body: None,
+        products: Vec::new(),
+        product: None,
+        pagination: JsonValue::Null,
+        listing_entity: None,
+        store_page_handle: None,
+    };
+    match render_template(
+        environment,
+        theme,
+        &merged,
+        branding,
+        PageTemplate {
+            path,
+            plan: entitlements.tier().as_str(),
+            name: "404",
+            data: page,
+        },
+        css,
+    ) {
+        Ok(html) => (StatusCode::NOT_FOUND, headers, Html(html)).into_response(),
+        Err(_) => not_found(),
     }
 }
 
