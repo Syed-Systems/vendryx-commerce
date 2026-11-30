@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "id": "homedine-eco",
+  "name": "Homedine",
+  "tokens": [
+    { "id": "canvas", "type": "color", "default": "#FAFAF7", "label": "Page background" },
+    { "id": "ink", "type": "color", "default": "#1A1F1C", "label": "Primary text" },
+    { "id": "ink_muted", "type": "color", "default": "#4E5651", "label": "Secondary text" },
+    { "id": "ink_subtle", "type": "color", "default": "#656F69", "label": "Subtle caption text" },
+    { "id": "surface", "type": "color", "default": "#FFFFFF", "label": "Card surface" },
+    { "id": "surface_soft", "type": "color", "default": "#EFF1E7", "label": "Soft botanical surface" },
+    { "id": "surface_soft_hover", "type": "color", "default": "#E5E8DB", "label": "Soft surface hover" },
+    { "id": "surface_muted", "type": "color", "default": "#F4F5EE", "label": "Footer surface" },
+    { "id": "media_backdrop", "type": "color", "default": "#CAC8BE", "label": "Media backdrop" },
+    { "id": "accent", "type": "color", "default": "#0E5437", "label": "Primary accent" },
+    { "id": "accent_hover", "type": "color", "default": "#0A3F29", "label": "Primary accent hover" },
+    { "id": "accent_soft", "type": "color", "default": "#1A6B49", "label": "Soft accent" },
+    { "id": "accent_cream", "type": "color", "default": "#F4F2DB", "label": "Highlight button fill" },
+    { "id": "accent_cream_hover", "type": "color", "default": "#EBE8C8", "label": "Highlight button hover" },
+    { "id": "hero_surface", "type": "color", "default": "#10251C", "label": "Hero backdrop" },
+    { "id": "hero_ink", "type": "color", "default": "#FFFFFF", "label": "Overlay text" },
+    { "id": "hero_ink_soft", "type": "color", "default": "#FFFFFFD6", "label": "Overlay muted text" },
+    { "id": "scrim", "type": "color", "default": "#071C13D1", "label": "Overlay contrast scrim" },
+    { "id": "surface_glass", "type": "color", "default": "#141F196B", "label": "Frosted badge surface" },
+    { "id": "border_subtle", "type": "color", "default": "#1A1F1C1A", "label": "Subtle border" },
+    { "id": "border_glass", "type": "color", "default": "#FFFFFF3D", "label": "Frosted border" },
+    { "id": "shadow_color", "type": "color", "default": "#1420181F", "label": "Shadow tint" },
+    { "id": "danger", "type": "color", "default": "#A33327", "label": "Error text" },
+    { "id": "font_body", "type": "font", "options": ["plus_jakarta_sans", "inter", "geist", "roboto", "noto_sans_bengali"], "default": "plus_jakarta_sans", "label": "Body font" },
+    { "id": "font_heading", "type": "font", "options": ["playfair", "cinzel", "plus_jakarta_sans", "inter"], "default": "playfair", "label": "Editorial heading font" },
+    { "id": "radius_hero", "type": "range", "min": 0, "max": 40, "unit": "px", "default": 28, "label": "Hero corners" },
+    { "id": "radius_banner", "type": "range", "min": 0, "max": 40, "unit": "px", "default": 24, "label": "Banner corners" },
+    { "id": "radius_card", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 20, "label": "Card corners" },
+    { "id": "radius_tile", "type": "range", "min": 0, "max": 32, "unit": "px", "default": 16, "label": "Tile corners" },
+    { "id": "radius_button", "type": "range", "min": 0, "max": 48, "unit": "px", "default": 24, "label": "Button corners" },
+    { "id": "shadow_blur", "type": "range", "min": 0, "max": 48, "unit": "px", "default": 24, "label": "Card shadow blur" },
+    { "id": "space_unit", "type": "range", "min": 4, "max": 16, "unit": "px", "default": 8, "label": "Spacing unit" },
+    { "id": "grid_columns", "type": "range", "min": 2, "max": 5, "default": 4, "label": "Products per row" },
+    { "id": "card_style", "type": "select", "options": ["minimal", "soft", "outlined"], "default": "minimal", "label": "Product card style" },
+    { "id": "image_aspect", "type": "select", "options": ["portrait", "square"], "default": "portrait", "label": "Product image shape" },
+    { "id": "nav_home_label", "type": "text", "max_length": 24, "default": "Home", "label": "Home nav label" },
+    { "id": "nav_shop_label", "type": "text", "max_length": 24, "default": "Shop", "label": "Shop nav label" },
+    { "id": "nav_featured_label", "type": "text", "max_length": 24, "default": "Featured", "label": "Featured nav label" },
+    { "id": "nav_about_label", "type": "text", "max_length": 24, "default": "About", "label": "About nav label" },
+    { "id": "search_placeholder", "type": "text", "max_length": 40, "default": "Search Product...", "label": "Search placeholder" },
+    { "id": "footer_tagline", "type": "text", "max_length": 180, "default": "Non-toxic, planet-first kitchenware designed to bring enduring craft and calm rituals into everyday cooking.", "label": "Footer tagline" },
+    { "id": "footer_col1_heading", "type": "text", "max_length": 40, "default": "Collection", "label": "Footer column 1 heading" },
+    { "id": "footer_col2_heading", "type": "text", "max_length": 40, "default": "Standards", "label": "Footer column 2 heading" },
+    { "id": "footer_col2_item1", "type": "text", "max_length": 40, "default": "Materials", "label": "Standards item 1" },
+    { "id": "footer_col2_item2", "type": "text", "max_length": 40, "default": "Zero-PFAS Pledge", "label": "Standards item 2" },
+    { "id": "footer_col2_item3", "type": "text", "max_length": 40, "default": "Material Transparency", "label": "Standards item 3" },
+    { "id": "footer_note", "type": "text", "max_length": 120, "default": "Crafted with certified non-toxic materials", "label": "Footer bottom note" }
+  ],
+  "sections": {
+    "index": [
+      {
+        "type": "hero",
+        "settings": [
+          { "id": "heading_prefix", "type": "text", "max_length": 40, "default": "Eco-Friendly", "label": "Hero heading line 1" },
+          { "id": "heading_accent", "type": "text", "max_length": 40, "default": "Kitchenware", "label": "Hero italic accent word" },
+          { "id": "heading_suffix", "type": "text", "max_length": 40, "default": "for a greener home", "label": "Hero heading line 2" },
+          { "id": "subheading", "type": "text", "max_length": 220, "default": "Thoughtfully crafted, non-toxic kitchen essentials made from sustainable materials for calmer, planet-first everyday cooking.", "label": "Hero description" },
+          { "id": "cta_label", "type": "text", "max_length": 24, "default": "Shop now", "label": "Hero button label" },
+          { "id": "image", "type": "image", "label": "Hero background image" },
+          { "id": "show_badge", "type": "boolean", "default": true, "label": "Show sustainability highlight" },
+          { "id": "badge_line_1", "type": "text", "max_length": 24, "default": "Natural.", "label": "Highlight line 1" },
+          { "id": "badge_line_2", "type": "text", "max_length": 24, "default": "Sustainable.", "label": "Highlight line 2" },
+          { "id": "badge_line_3", "type": "text", "max_length": 24, "default": "Eco-conscious.", "label": "Highlight line 3" },
+          { "id": "badge_caption", "type": "text", "max_length": 48, "default": "Recycled & bio-based", "label": "Highlight caption" }
+        ]
+      },
+      {
+        "type": "catalog",
+        "settings": [
+          { "id": "heading_accent", "type": "text", "max_length": 32, "default": "Bestselling", "label": "Catalog italic heading" },
+          { "id": "heading_plain", "type": "text", "max_length": 32, "default": "Products", "label": "Catalog heading" },
+          { "id": "view_all_label", "type": "text", "max_length": 24, "default": "View all", "label": "View all link label" },
+          { "id": "empty_heading", "type": "text", "max_length": 80, "default": "No sustainable kitchenware matched your current filter.", "label": "Empty search heading" },
+          { "id": "empty_body", "type": "text", "max_length": 120, "default": "Try clearing your search or exploring the full collection.", "label": "Empty search body" },
+          { "id": "reset_label", "type": "text", "max_length": 24, "default": "View all products", "label": "Reset filter label" }
+        ]
+      },
+      {
+        "type": "manifesto",
+        "settings": [
+          { "id": "show", "type": "boolean", "default": true, "label": "Show manifesto banner" },
+          { "id": "image", "type": "image", "label": "Manifesto banner image" },
+          { "id": "statement_prefix", "type": "text", "max_length": 40, "default": "We craft", "label": "Manifesto lead-in" },
+          { "id": "statement_italic_1", "type": "text", "max_length": 40, "default": "kitchenware", "label": "Manifesto italic phrase 1" },
+          { "id": "statement_middle", "type": "text", "max_length": 120, "default": "you can trust for years to come — through everyday meals and", "label": "Manifesto middle text" },
+          { "id": "statement_italic_2", "type": "text", "max_length": 40, "default": "evolving lifestyles.", "label": "Manifesto italic phrase 2" },
+          { "id": "statement_suffix", "type": "text", "max_length": 120, "default": "Each piece is thoughtfully made with sustainable materials.", "label": "Manifesto closing text" },
+          { "id": "pillar_1_accent", "type": "text", "max_length": 24, "default": "Natural", "label": "Pillar 1 italic title" },
+          { "id": "pillar_1_title", "type": "text", "max_length": 24, "default": "Finish", "label": "Pillar 1 bold title" },
+          { "id": "pillar_1_detail", "type": "text", "max_length": 100, "default": "Plant-based waxes and mineral glazes free of synthetic PTFE.", "label": "Pillar 1 description" },
+          { "id": "pillar_2_accent", "type": "text", "max_length": 24, "default": "Eco", "label": "Pillar 2 italic title" },
+          { "id": "pillar_2_title", "type": "text", "max_length": 24, "default": "Innovation", "label": "Pillar 2 bold title" },
+          { "id": "pillar_2_detail", "type": "text", "max_length": 100, "default": "Energy-efficient thermal vessels built for decades of daily meals.", "label": "Pillar 2 description" },
+          { "id": "pillar_3_accent", "type": "text", "max_length": 24, "default": "Sustainable", "label": "Pillar 3 italic title" },
+          { "id": "pillar_3_title", "type": "text", "max_length": 24, "default": "Materials", "label": "Pillar 3 bold title" },
+          { "id": "pillar_3_detail", "type": "text", "max_length": 100, "default": "Recycled steel, borosilicate glass, and FSC-certified bamboo.", "label": "Pillar 3 description" }
+        ]
+      },
+      {
+        "type": "editorial",
+        "settings": [
+          { "id": "show", "type": "boolean", "default": true, "label": "Show editorial spotlights" },
+          { "id": "row1_heading_plain", "type": "text", "max_length": 32, "default": "Best", "label": "Spotlight 1 heading" },
+          { "id": "row1_heading_italic", "type": "text", "max_length": 32, "default": "sellers", "label": "Spotlight 1 italic word" },
+          { "id": "row1_body", "type": "text", "max_length": 220, "default": "Mineral-glazed vessels crafted for balanced heat, calm mornings, and mindful everyday cooking.", "label": "Spotlight 1 description" },
+          { "id": "row1_cta", "type": "text", "max_length": 24, "default": "Shop now", "label": "Spotlight 1 button label" },
+          { "id": "row1_image", "type": "image", "label": "Spotlight 1 image" },
+          { "id": "row2_heading_plain", "type": "text", "max_length": 32, "default": "New", "label": "Spotlight 2 heading" },
+          { "id": "row2_heading_italic", "type": "text", "max_length": 32, "default": "Arrival", "label": "Spotlight 2 italic word" },
+          { "id": "row2_body", "type": "text", "max_length": 220, "default": "Thoughtful pieces celebrating zero-waste preparation and enduring botanical materials in the kitchen.", "label": "Spotlight 2 description" },
+          { "id": "row2_cta", "type": "text", "max_length": 24, "default": "Shop now", "label": "Spotlight 2 button label" },
+          { "id": "row2_image", "type": "image", "label": "Spotlight 2 image" }
+        ]
+      },
+      {
+        "type": "closing",
+        "settings": [
+          { "id": "show", "type": "boolean", "default": true, "label": "Show closing commitment" },
+          { "id": "image_left", "type": "image", "label": "Left collage image" },
+          { "id": "image_center", "type": "image", "label": "Center collage image" },
+          { "id": "image_right", "type": "image", "label": "Right collage image" },
+          { "id": "statement_prefix", "type": "text", "max_length": 60, "default": "Discover our commitment to", "label": "Closing lead-in" },
+          { "id": "statement_italic_1", "type": "text", "max_length": 32, "default": "sustainable", "label": "Closing italic phrase 1" },
+          { "id": "statement_middle_1", "type": "text", "max_length": 80, "default": "materials, low-impact production, and", "label": "Closing middle text 1" },
+          { "id": "statement_italic_2", "type": "text", "max_length": 32, "default": "ethical sourcing", "label": "Closing italic phrase 2" },
+          { "id": "statement_middle_2", "type": "text", "max_length": 80, "default": "partnerships — all crafted to support a healthier planet and a", "label": "Closing middle text 2" },
+          { "id": "statement_italic_3", "type": "text", "max_length": 32, "default": "greener kitchen.", "label": "Closing italic phrase 3" }
+        ]
+      }
+    ],
+    "collection": [
+      {
+        "type": "listing",
+        "settings": [
+          { "id": "empty_message", "type": "text", "max_length": 100, "default": "Nothing to show here yet.", "label": "Empty collection message" },
+          { "id": "back_label", "type": "text", "max_length": 32, "default": "Back to home", "label": "Empty state link label" }
+        ]
+      }
+    ],
+    "product": [
+      {
+        "type": "detail",
+        "settings": [
+          { "id": "breadcrumb_label", "type": "text", "max_length": 24, "default": "Shop", "label": "Breadcrumb link label" },
+          { "id": "variants_heading", "type": "text", "max_length": 32, "default": "Available options", "label": "Variants heading" },
+          { "id": "unavailable_label", "type": "text", "max_length": 24, "default": "Unavailable", "label": "Unavailable price label" }
+        ]
+      }
+    ]
+  }
+}

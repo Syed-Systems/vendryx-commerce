@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="{{ store.locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title }} · {% endif %}{{ store.name }}</title>
+  <meta name="description" content="{{ page.description }}">
+  {% if page.canonical %}<link rel="canonical" href="{{ page.canonical }}">{% endif %}
+  <link rel="stylesheet" href="{{ "theme.css" | asset_url }}">
+  <style>{{ theme_styles }}</style>
+  <script src="{{ "islands/homedine.js" | asset_url }}" defer></script>
+</head>
+<body>
+  <header class="hd-header">
+    <div class="hd-shell">
+      <div class="hd-header__inner">
+        <div class="hd-header__left">
+          <button
+            type="button"
+            class="hd-icon-btn"
+            data-nav-toggle
+            aria-expanded="false"
+            aria-controls="hd-mobile-nav"
+            aria-label="Toggle navigation menu"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <line x1="3" y1="5" x2="17" y2="5"></line>
+              <line x1="3" y1="10" x2="17" y2="10"></line>
+              <line x1="3" y1="15" x2="17" y2="15"></line>
+            </svg>
+          </button>
+          <nav class="hd-nav" aria-label="Main navigation">
+            <a href="{{ routes.home }}">{{ settings.nav_home_label }}</a>
+            <a href="{{ routes.listing }}">{{ settings.nav_shop_label }}</a>
+            <a href="{{ routes.home }}#spotlights">{{ settings.nav_featured_label }}</a>
+            <a href="{{ routes.home }}#about">{{ settings.nav_about_label }}</a>
+          </nav>
+        </div>
+
+        <a class="hd-brand" href="{{ routes.home }}">
+          {% if store.logo %}<img src="{{ store.logo }}" alt="">{% endif %}
+          <span>{{ store.name }}</span>
+        </a>
+
+        <div class="hd-header__right">
+          <div class="hd-search">
+            <label for="hd-header-search" class="sr-only">{{ settings.search_placeholder }}</label>
+            <input
+              id="hd-header-search"
+              type="search"
+              class="hd-search__input"
+              placeholder="{{ settings.search_placeholder }}"
+              data-search-input
+            >
+          </div>
+        </div>
+      </div>
+
+      <div id="hd-mobile-nav" class="hd-mobile-drawer" data-mobile-drawer hidden>
+        <div class="hd-search">
+          <label for="hd-mobile-search" class="sr-only">{{ settings.search_placeholder }}</label>
+          <input
+            id="hd-mobile-search"
+            type="search"
+            class="hd-search__input"
+            placeholder="{{ settings.search_placeholder }}"
+            data-search-input
+          >
+        </div>
+        <nav aria-label="Mobile navigation">
+          <a href="{{ routes.home }}">{{ settings.nav_home_label }}</a>
+          <a href="{{ routes.listing }}">{{ settings.nav_shop_label }}</a>
+          <a href="{{ routes.home }}#spotlights">{{ settings.nav_featured_label }}</a>
+          <a href="{{ routes.home }}#about">{{ settings.nav_about_label }}</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  {% block content %}{% endblock %}
+
+  <footer class="hd-footer">
+    <div class="hd-shell">
+      <div class="hd-footer__grid">
+        <div>
+          <a class="hd-brand" href="{{ routes.home }}">
+            <span>{{ store.name }}</span>
+          </a>
+          <p class="hd-footer__tagline">{{ settings.footer_tagline }}</p>
+        </div>
+
+        <div>
+          <h3>{{ settings.footer_col1_heading }}</h3>
+          <ul>
+            <li><a href="{{ routes.home }}">{{ settings.nav_home_label }}</a></li>
+            <li><a href="{{ routes.listing }}">{{ settings.nav_shop_label }}</a></li>
+            <li><a href="{{ routes.home }}#spotlights">{{ settings.nav_featured_label }}</a></li>
+            <li><a href="{{ routes.home }}#about">{{ settings.nav_about_label }}</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>{{ settings.footer_col2_heading }}</h3>
+          <ul>
+            <li><a href="{{ routes.home }}#about">{{ settings.footer_col2_item1 }}</a></li>
+            <li><a href="{{ routes.home }}#about">{{ settings.footer_col2_item2 }}</a></li>
+            <li><a href="{{ routes.home }}#about">{{ settings.footer_col2_item3 }}</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="hd-footer__bottom">
+        <span>{{ store.name }}</span>
+        <span>{{ settings.footer_note }}</span>
+        {% include "core/attribution.html.j2" %}
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

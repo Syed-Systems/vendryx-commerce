@@ -1,0 +1,42 @@
+{% set first_variant = product.variants[0] if product.variants else none %}
+{% set formatted_price = first_variant.calculated_price.calculated_amount | money(first_variant.calculated_price.currency_code) if first_variant and first_variant.calculated_price else "Unavailable" %}
+<article
+  class="hd-product-card"
+  data-card-style="{{ settings.card_style }}"
+  data-image-aspect="{{ settings.image_aspect }}"
+  data-product-card
+  data-product-title="{{ product.title }}"
+  data-product-price="{{ formatted_price }}"
+  data-product-description="{{ product.description | default('') }}"
+  data-product-image="{% if product.thumbnail %}{{ product.thumbnail | image_url(640) }}{% endif %}"
+  data-product-url="{{ routes.product(product.handle) }}"
+  data-product-search="{{ product.title }} {{ product.description | default('') }}"
+>
+  <div class="hd-product-card__media">
+    <a href="{{ routes.product(product.handle) }}">
+      {% if product.thumbnail %}
+      <img src="{{ product.thumbnail | image_url(640) }}" alt="{{ product.title }}" loading="lazy">
+      {% else %}
+      <div class="hd-product-card__placeholder" aria-hidden="true">{{ product.title }}</div>
+      {% endif %}
+    </a>
+    <button
+      type="button"
+      class="hd-quick-view-trigger"
+      data-quick-view
+      aria-label="Quick view {{ product.title }}"
+    >
+      Quick view
+    </button>
+  </div>
+
+  <div class="hd-product-card__body">
+    <h3 class="hd-product-card__title">
+      <a href="{{ routes.product(product.handle) }}">{{ product.title }}</a>
+    </h3>
+    <div class="hd-product-card__footer">
+      {% include "partials/price.html.j2" %}
+      <a class="hd-btn hd-btn--forest" href="{{ routes.product(product.handle) }}">View</a>
+    </div>
+  </div>
+</article>

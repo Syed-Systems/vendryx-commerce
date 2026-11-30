@@ -1,0 +1,10 @@
+{% if product.variants %}
+  {% set price_variant = product.variants[0] %}
+  {% if price_variant.calculated_price %}
+  <p class="hd-price">{{ price_variant.calculated_price.calculated_amount | money(price_variant.calculated_price.currency_code) }}</p>
+  {% else %}
+  <p class="hd-price hd-price--muted">Unavailable</p>
+  {% endif %}
+{% else %}
+<p class="hd-price hd-price--muted">Unavailable</p>
+{% endif %}

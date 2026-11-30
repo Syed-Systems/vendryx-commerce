@@ -1,0 +1,19 @@
+<dialog class="hd-dialog" data-quick-view-dialog aria-labelledby="hd-qv-title">
+  <div class="hd-dialog__grid">
+    <div class="hd-dialog__media">
+      <img data-qv-image alt="" hidden>
+      <div class="hd-product-card__placeholder" data-qv-placeholder hidden></div>
+    </div>
+    <div class="hd-dialog__body">
+      <button type="button" class="hd-dialog__close" data-qv-close aria-label="Close product dialog">&times;</button>
+      <div>
+        <h2 id="hd-qv-title" data-qv-title></h2>
+        <p class="hd-product-detail__price" data-qv-price></p>
+        <p class="hd-product-detail__desc" data-qv-description></p>
+      </div>
+      <div>
+        <a class="hd-btn hd-btn--forest" data-qv-link href="{{ routes.listing }}">View product</a>
+      </div>
+    </div>
+  </div>
+</dialog>
