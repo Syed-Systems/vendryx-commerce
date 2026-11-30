@@ -33,11 +33,7 @@ echo -e "\n[4/8] Verifying CSV export carries a UTF-8 BOM for Excel on Windows (
 cargo test -p stheno-flows --test csv_export_bom
 
 echo -e "\n[5/8] Verifying Medusa import: mapping, money precision, totals, reindex (P10-05 to P10-09)..."
-cargo test -p stheno-cli --test import_mapping
-cargo test -p stheno-cli --test import_money
-cargo test -p stheno-cli --test import_totals_exact
-cargo test -p stheno-cli --test import_reindex
-cargo test -p stheno-cli --test import_dry_run
+cargo test -p stheno-cli --test import
 
 echo -e "\n[6/8] Running the encrypted backup restore drill and erasure replay (P10-10)..."
 bash scripts/restore-drill.sh

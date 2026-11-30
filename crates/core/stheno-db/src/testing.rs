@@ -98,8 +98,169 @@ impl TestDb {
         //
         // `ALTER DEFAULT PRIVILEGES` is what makes this work without touching each
         // fixture — tables those fixtures create afterwards are granted automatically.
+        Self::bootstrap_tenancy(&db).await;
+
+        crate::tenant::set_process_default(Self::TEST_TENANT);
+        db
+    }
+
+    /// The tenant every test runs as unless it establishes its own scope.
+    pub const TEST_TENANT: &'static str = "ten_test";
+
+    /// Creates a fresh database with every migration already applied.
+    ///
+    /// Clones a shared, pre-migrated Postgres template database (`stheno_tpl_<hash>`)
+    /// coordinated via a Postgres advisory lock so the full migration suite only runs
+    /// once per schema fingerprint instead of once per test. Each caller still gets
+    /// its own isolated database (`stheno_test_<pid>_<counter>`).
+    ///
+    /// Also registers [`Self::TEST_TENANT`] and makes it the process default, because the
+    /// 190-odd test files drive services directly with no HTTP layer and therefore no
+    /// middleware to establish a tenant scope (ADR-012). Without this every one of them
+    /// would fail closed.
+    ///
+    /// The process default is `testing`-feature gated and
+    /// `scripts/check-no-tenant-default.sh` asserts the shipped server never enables that
+    /// feature — a production binary must have no way to reach a default tenant.
+    pub async fn migrated() -> Self {
+        let admin_url = std::env::var("DATABASE_URL").expect(
+            "DATABASE_URL must be set to run persistence tests; see README.md 'Running the tests'",
+        );
+
+        let name = format!(
+            "stheno_test_{}_{}",
+            std::process::id(),
+            COUNTER.fetch_add(1, Ordering::Relaxed)
+        );
+        let template_name = Self::template_db_name();
+
+        let mut admin = AsyncPgConnection::establish(&admin_url)
+            .await
+            .expect("connect to the administrative database");
+
+        Self::sweep_orphaned(&mut admin).await;
+
+        // Serialize template creation and `CREATE DATABASE ... TEMPLATE` across
+        // concurrent test threads and processes. Postgres forbids cloning a template
+        // while any session (including another clone) holds it open; holding this
+        // advisory lock for the ~20ms clone avoids transient template-busy errors.
+        const TEMPLATE_LOCK_KEY: i64 = 7_391_826_451;
+        diesel::sql_query(format!("SELECT pg_advisory_lock({TEMPLATE_LOCK_KEY})"))
+            .execute(&mut admin)
+            .await
+            .expect("acquire template advisory lock");
+
+        let exists: BoolRow = diesel::sql_query(format!(
+            "SELECT EXISTS(SELECT 1 FROM pg_database WHERE datname = '{template_name}') AS value"
+        ))
+        .get_result(&mut admin)
+        .await
+        .expect("check template database existence");
+
+        if !exists.value {
+            // Remove any outdated templates from previous migration revisions.
+            let drop_old = format!(
+                "DO $$
+                 DECLARE d text;
+                 BEGIN
+                     FOR d IN SELECT datname FROM pg_database
+                               WHERE datname LIKE 'stheno\\_tpl\\_%'
+                                 AND datname <> '{template_name}'
+                     LOOP
+                         BEGIN
+                             EXECUTE format('DROP DATABASE IF EXISTS %I WITH (FORCE)', d);
+                         EXCEPTION WHEN OTHERS THEN NULL;
+                         END;
+                     END LOOP;
+                 END $$;"
+            );
+            let _ = admin.batch_execute(&drop_old).await;
+
+            diesel::sql_query(format!(r#"CREATE DATABASE "{template_name}""#))
+                .execute(&mut admin)
+                .await
+                .expect("create the template test database");
+
+            let tpl = Self {
+                url: replace_database(&admin_url, &template_name),
+                name: template_name.clone(),
+                admin_url: admin_url.clone(),
+            };
+
+            Self::bootstrap_tenancy(&tpl).await;
+            crate::migrations::run(&tpl.url)
+                .await
+                .expect("migrations must apply to the template database");
+            Self::execute(
+                &tpl,
+                &format!(
+                    "INSERT INTO platform.tenant (id, name) VALUES ('{t}', 'Test')
+                     ON CONFLICT (id) DO NOTHING;
+                     INSERT INTO platform.subscription (tenant_id, tier) VALUES ('{t}', 'pro')
+                     ON CONFLICT (tenant_id) DO NOTHING;",
+                    t = Self::TEST_TENANT
+                ),
+            )
+            .await;
+
+            // Ensure no lingering backend remains attached to the template before cloning.
+            let _ = diesel::sql_query(format!(
+                "SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+                 WHERE datname = '{template_name}' AND pid <> pg_backend_pid()"
+            ))
+            .execute(&mut admin)
+            .await;
+        }
+
+        diesel::sql_query(format!(r#"DROP DATABASE IF EXISTS "{name}" WITH (FORCE)"#))
+            .execute(&mut admin)
+            .await
+            .expect("drop any leftover test database");
+        diesel::sql_query(format!(
+            r#"CREATE DATABASE "{name}" TEMPLATE "{template_name}""#
+        ))
+        .execute(&mut admin)
+        .await
+        .expect("clone the migrated template database");
+
+        let _ = diesel::sql_query(format!("SELECT pg_advisory_unlock({TEMPLATE_LOCK_KEY})"))
+            .execute(&mut admin)
+            .await;
+
+        crate::tenant::set_process_default(Self::TEST_TENANT);
+        Self {
+            url: replace_database(&admin_url, &name),
+            name,
+            admin_url,
+        }
+    }
+
+    fn template_db_name() -> String {
+        use diesel::migration::MigrationSource;
+        // FNV-1a 64-bit over the embedded migration names + test tenant so adding or
+        // renaming a migration automatically invalidates the cached template DB.
+        let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+        let mix = |h: &mut u64, bytes: &[u8]| {
+            for &b in bytes {
+                *h ^= u64::from(b);
+                *h = h.wrapping_mul(0x0100_0000_01b3);
+            }
+        };
+        if let Ok(migrations) =
+            MigrationSource::<diesel::pg::Pg>::migrations(&crate::migrations::MIGRATIONS)
+        {
+            for m in migrations {
+                mix(&mut hash, m.name().to_string().as_bytes());
+                mix(&mut hash, b"|");
+            }
+        }
+        mix(&mut hash, Self::TEST_TENANT.as_bytes());
+        format!("stheno_tpl_{hash:016x}")
+    }
+
+    async fn bootstrap_tenancy(db: &Self) {
         Self::execute(
-            &db,
+            db,
             "DO $$ BEGIN
                  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'stheno_app') THEN
                      CREATE ROLE stheno_app NOLOGIN NOSUPERUSER NOBYPASSRLS;
@@ -115,46 +276,6 @@ impl TestDb {
                  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO stheno_app;",
         )
         .await;
-
-        crate::tenant::set_process_default(Self::TEST_TENANT);
-        db
-    }
-
-    /// The tenant every test runs as unless it establishes its own scope.
-    pub const TEST_TENANT: &'static str = "ten_test";
-
-    /// Creates a fresh database with every migration already applied.
-    ///
-    /// Also registers [`Self::TEST_TENANT`] and makes it the process default, because the
-    /// 190-odd test files drive services directly with no HTTP layer and therefore no
-    /// middleware to establish a tenant scope (ADR-012). Without this every one of them
-    /// would fail closed.
-    ///
-    /// The process default is `testing`-feature gated and
-    /// `scripts/check-no-tenant-default.sh` asserts the shipped server never enables that
-    /// feature — a production binary must have no way to reach a default tenant.
-    pub async fn migrated() -> Self {
-        let db = Self::create().await;
-        crate::migrations::run(&db.url)
-            .await
-            .expect("migrations must apply to a fresh database");
-
-        // UFCS: `RunQueryDsl` is in scope in this module and its `execute` would
-        // otherwise win method resolution.
-        Self::execute(
-            &db,
-            &format!(
-                "INSERT INTO platform.tenant (id, name) VALUES ('{t}', 'Test')
-                 ON CONFLICT (id) DO NOTHING;
-                 INSERT INTO platform.subscription (tenant_id, tier) VALUES ('{t}', 'pro')
-                 ON CONFLICT (tenant_id) DO NOTHING;",
-                t = Self::TEST_TENANT
-            ),
-        )
-        .await;
-
-        crate::tenant::set_process_default(Self::TEST_TENANT);
-        db
     }
 
     /// A connection with the test tenant already established.

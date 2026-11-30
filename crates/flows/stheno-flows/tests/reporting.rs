@@ -77,5 +77,45 @@ async fn test_platform_reporting_4_aggregates() {
     assert_eq!(report.orders_by_source.get("storefront"), Some(&1));
     assert_eq!(report.orders_by_source.get("social"), Some(&1));
 
+    // Window horizon gate (tier allows maximum 30 days)
+    let gated = PlatformReportingWorkflow::new(order_service.clone(), 30);
+    let valid_start = chrono::Utc::now() - chrono::Duration::days(20);
+    assert!(gated.generate_report(Some(valid_start), None).await.is_ok());
+
+    let invalid_start = chrono::Utc::now() - chrono::Duration::days(60);
+    let invalid_report = gated.generate_report(Some(invalid_start), None).await;
+    assert!(invalid_report.is_err());
+    match invalid_report.err().unwrap() {
+        stheno_types::Error::Invalid { code, .. } => {
+            assert_eq!(code, "reporting_window_exceeded");
+        }
+        other => panic!("Expected Error::Invalid, got {:?}", other),
+    }
+
     db.drop().await;
+}
+
+#[test]
+fn test_window_gate_clamps_reporting_queries_to_plan_limit() {
+    let now = chrono::Utc::now();
+
+    let requested_180_days_ago = now - chrono::Duration::days(180);
+    let clamped_start = stheno_flows::AnalyticsWindowGate::clamp_analytics_window_at(
+        requested_180_days_ago,
+        30,
+        now,
+    );
+    assert_eq!(
+        (now - clamped_start).num_days(),
+        30,
+        "Reporting query window must be clamped to 30 days"
+    );
+
+    let requested_15_days_ago = now - chrono::Duration::days(15);
+    let intact_start = stheno_flows::AnalyticsWindowGate::clamp_analytics_window_at(
+        requested_15_days_ago,
+        30,
+        now,
+    );
+    assert_eq!(intact_start, requested_15_days_ago);
 }

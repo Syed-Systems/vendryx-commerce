@@ -1,4 +1,4 @@
-# Phase Gate P8: Platform Services Verification Script
+﻿# Phase Gate P8: Platform Services Verification Script
 # Strict build & CI enforcement per AGENTS.md §7
 
 $ErrorActionPreference = "Stop"
@@ -42,7 +42,7 @@ cargo test -p stheno-translation -p stheno-settings -p stheno-analytics
 # 8. Privacy & Erasure Cascade, Data Export, Reconciliation & 13 Platform Workflows (P8-18 to P8-23)
 Write-Host "`n[8/8] Verifying Privacy Cascade, Retention, Data Export, Reconciliation & Platform Workflows..." -ForegroundColor Yellow
 cargo test -p stheno-payment --test reconciliation
-cargo test -p stheno-flows --test erasure_cascade --test erasure_verification --test retention_jobs --test data_export --test reporting --test reporting_window --test platform_workflows
+cargo test -p stheno-flows --test erasure_cascade --test erasure_verification --test retention_jobs --test data_export --test reporting --test platform_workflows
 
 Write-Host "`n=========================================" -ForegroundColor Green
 Write-Host "==> Phase Gate P8 PASSED: All 27 Platform Service Tasks Verified Cleanly!" -ForegroundColor Green

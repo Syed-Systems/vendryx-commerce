@@ -42,7 +42,7 @@ cargo test -p stheno-translation -p stheno-settings -p stheno-analytics
 # 8. Privacy & Erasure Cascade, Data Export, Reconciliation & 13 Platform Workflows (P8-18 to P8-23)
 echo -e "\n[8/8] Verifying Privacy Cascade, Retention, Data Export, Reconciliation & Platform Workflows..."
 cargo test -p stheno-payment --test reconciliation
-cargo test -p stheno-flows --test erasure_cascade --test erasure_verification --test retention_jobs --test data_export --test reporting --test reporting_window --test platform_workflows
+cargo test -p stheno-flows --test erasure_cascade --test erasure_verification --test retention_jobs --test data_export --test reporting --test platform_workflows
 
 echo "========================================="
 echo "==> Phase Gate P8 PASSED: All 27 Platform Service Tasks Verified Cleanly!"

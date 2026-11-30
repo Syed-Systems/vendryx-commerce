@@ -30,11 +30,10 @@ Write-Host "`n[4/6] Running Catalog Sagas & Quota Lifecycle Workflows..." -Foreg
 cargo test -p stheno-flows --test product
 cargo test -p stheno-flows --test inventory
 cargo test -p stheno-flows --test batch_products
-cargo test -p stheno-flows --test quota_step
-cargo test -p stheno-flows --test quota_concurrent
+cargo test -p stheno-flows --test quota
 cargo test -p stheno-flows --test trial_lifecycle
 cargo test -p stheno-flows --test grandfathering
-cargo test -p stheno-flows --test window_gate
+cargo test -p stheno-flows --test reporting test_window_gate_clamps_reporting_queries_to_plan_limit
 
 # 5. Security Gates (Upload Pipeline & Egress Guard)
 Write-Host "`n[5/6] Running Upload Security & Egress Guard Gates..." -ForegroundColor Yellow

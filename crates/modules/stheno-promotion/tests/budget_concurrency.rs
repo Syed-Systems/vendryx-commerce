@@ -59,8 +59,11 @@ async fn test_campaign_budget_concurrency_100_parallel_requests() {
     }
 
     // Exactly 50 must succeed and 50 must fail with budget_exhausted
-    assert_eq!(successes, 50);
-    assert_eq!(failures, 50);
+    assert_eq!(successes, 50, "exactly 50 orders must succeed");
+    assert_eq!(failures, 50, "exactly 50 orders must be rejected");
+
+    let reloaded = service.get_campaign(&camp_id).await.expect("reloaded camp");
+    assert_eq!(reloaded.budget.unwrap().used, dec!(50.00));
 
     db.drop().await;
 }

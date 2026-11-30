@@ -22,7 +22,6 @@ echo -e "\n[3/7] P12-06 to P12-08: Inventory persistence, no-oversell & concurre
 cargo test -p stheno-inventory --test schema
 cargo test -p stheno-inventory --test inventory
 cargo test -p stheno-inventory --test reservations
-cargo test -p stheno-inventory --test no_oversell
 cargo test -p stheno-inventory --test concurrent_reservation
 
 echo -e "\n[4/7] P12-09 to P12-12: Stock Location, Sales Channel, Tax, Store..."

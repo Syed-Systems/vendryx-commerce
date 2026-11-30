@@ -166,3 +166,17 @@ async fn workflow_indexes_exist() {
 
     db.drop().await;
 }
+
+#[test]
+fn test_workflow_execution_schema_and_store() {
+    let store = stheno_workflow::WorkflowStore::new();
+    let exec = store.get_or_create(
+        "tx_100",
+        "apply-discount-code",
+        serde_json::json!({ "cart_id": "cart_1" }),
+    );
+
+    assert_eq!(exec.transaction_id, "tx_100");
+    assert_eq!(exec.workflow_name, "apply-discount-code");
+    assert_eq!(exec.state, stheno_workflow::TransactionState::NotStarted);
+}
