@@ -301,9 +301,12 @@ Status values: `todo`, `in progress (<date>)`, `blocked: <reason>`, `done (<comm
 | T1.8 | Confirm Cloudflare plan facts (owner input) and record them | — | done (092bb59) |
 | T1.9 | `scripts/check-theme-pack.sh` gate, wired into CI | T1.2 | done (204b525) |
 | T1.10 | `themes/_starter` reference theme, passing the gate | T1.4, T1.5, T1.7, T1.9 | done (9db4df0) |
-| T2.1 | Migration: per-tenant theme selection and token values | T0.1 | todo |
-| T2.2 | Admin endpoints for themes and appearance, with validation and purge | T1.2, T2.1 | todo |
-| T2.3 | Admin Appearance screen generated from `theme.json` | T2.2 | todo |
+| T2.1 | Migration: per-tenant theme selection and token values | T0.1 | in progress (2026-11-30) |
+| T2.2 | Admin endpoints for themes and appearance, with validation and purge | T1.2, T2.1, T2.4, T2.5 | in progress (2026-11-30) |
+| T2.3 | Admin Appearance screen generated from `theme.json` | T2.2 | in progress (2026-11-30) |
+| T2.4 | Durable hostname purge queue | T2.1 | in progress (2026-11-30) |
+| T2.5 | Shared branding and appearance authorization | — | in progress (2026-11-30) |
+| T2.6 | Render the persisted active theme and token values | T2.1, T1.7 | in progress (2026-11-30) |
 | T3.1 | Convert `maison-cuir` (Maison Véla) | T1.10 | todo |
 | T3.2 | Convert `hydro-vessel` (KOVA) | T1.10 | todo |
 | T3.3 | Convert `homedine-eco` (Homedine) | T1.10 | todo |
@@ -761,6 +764,27 @@ Verify with the migrated category and collection cases in the T1.5 loader tests.
   that a 400 response puts the error message under the right control; one test that adding a
   token to the fixture manifest renders a new control with no code change.
 - **Verify:** admin global gates (section 1.4).
+
+#### T2.4 Durable hostname purge queue
+
+Use the scheduler's existing Postgres job lock and the Cloudflare provider. Store a coalesced
+queue entry per tenant in `store.theme_purge` with forced RLS, generations, and a delivery lease.
+Enqueue in the appearance transaction and retry failed deliveries from the scheduler. Verify that
+rolling back a save removes its enqueue and that a leased generation cannot acknowledge a newer
+change. See the migrated T2.2 appearance tests.
+
+#### T2.5 Shared branding and appearance authorization
+
+Require the signed actor to hold the existing tenant owner or admin role when writing branding
+or appearance. Apply the same restriction to granting those roles through staff and invitation
+routes. Verify a 403 for an ordinary staff actor in the migrated T2.2 appearance tests.
+
+#### T2.6 Render the persisted active theme and token values
+
+Share the installed registry between Admin and the Rust renderer. Render each tenant's active
+theme and validated token values on a fresh origin request. Keep the opt-in starter fallback
+for tenants without a usable saved theme. Verify a change to the saved CSS and section values
+in the starter acceptance test.
 
 ### Phase 3 — themes
 

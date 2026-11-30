@@ -426,6 +426,7 @@ Every store of personal data must be known, or erasure is a guess:
 | `ai.chat_offer` | Merchant-configured exact chat price | Tenant RLS; admin-only writes; exact decimal strings; one enabled policy per variant/currency; no customer data |
 | `ai.chat_offer_quote` | Short-lived quote binding | Tenant RLS; hashed channel/account/sender binding; 10-minute expiry; offer/version/price/region/quantity binding; no plaintext message or buyer PII |
 | `ai.chat_offer_audit` | Owner/admin offer change history | Tenant RLS; actor ID, action, offer ID, and version only; no customer data or credentials |
+| `store.theme_setting.values` | Merchant-authored public presentation values and media URLs | Tenant RLS. Replace or clear values in Admin and delete during tenant erasure. |
 | `index_data` | denormalised projections of the above | Rebuild after erasure |
 | `search_index` | names, emails | Reindex after erasure |
 | Logs, traces | request context | Redaction at write; 30-day retention |
