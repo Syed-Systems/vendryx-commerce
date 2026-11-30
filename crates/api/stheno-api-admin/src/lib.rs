@@ -6,6 +6,7 @@
 
 pub mod ai;
 pub mod api_keys;
+pub mod appearance;
 pub mod auth_guard;
 pub mod catalog;
 pub mod config;
@@ -1165,20 +1166,20 @@ pub fn admin_reports_routes(reporting_service: Arc<stheno_reporting::ReportingSe
 pub fn admin_user_routes(user_service: Arc<UserService>) -> Router {
     let ctx = users::AdminUserContext { user_service };
     Router::new()
-        .route("/admin/users/me", get(users::get_me))
+        .route("/admin/users/me", get(users::get_me_for_actor))
         .route(
             "/admin/users",
-            get(users::list_users).post(users::create_user),
+            get(users::list_users).post(users::create_user_for_actor),
         )
         .route(
             "/admin/users/{id}",
             get(users::get_user)
-                .post(users::update_user)
+                .post(users::update_user_for_actor)
                 .delete(users::delete_user),
         )
         .route(
             "/admin/invites",
-            get(users::list_invites).post(users::create_invite),
+            get(users::list_invites).post(users::create_invite_for_actor),
         )
         .route("/admin/invites/accept", post(users::accept_invite))
         .route(

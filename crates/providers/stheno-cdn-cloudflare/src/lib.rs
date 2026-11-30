@@ -47,6 +47,11 @@ impl CloudflareCdn {
         }
     }
 
+    /// Whether the zone and credentials needed for a real purge are configured.
+    pub fn is_configured(&self) -> bool {
+        self.zone_id.is_some() && self.token.is_some()
+    }
+
     /// Purges cached responses carrying any of the supplied tags.
     pub async fn purge_tags(&self, tags: &[String]) -> Result<(), PurgeError> {
         let (Some(zone_id), Some(token)) = (&self.zone_id, &self.token) else {
@@ -162,7 +167,8 @@ fn is_valid_tag(value: &str) -> bool {
         && value.bytes().all(|byte| (0x21..=0x7e).contains(&byte))
 }
 
-fn is_valid_hostname(value: &str) -> bool {
+/// Checks the hostname shape accepted by the CDN purge endpoint.
+pub fn is_valid_hostname(value: &str) -> bool {
     if value.is_empty() || value.len() > 253 || !value.is_ascii() {
         return false;
     }

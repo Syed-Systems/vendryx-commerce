@@ -65,6 +65,11 @@ const useSettingRoutes = (): INavItem[] => {
         icon: <Sparkles />,
       },
       {
+        label: "Storefront Appearance",
+        to: "/settings/appearance",
+        icon: <Sparkles />,
+      },
+      {
         label: t("users.domain"),
         to: "/settings/users",
         icon: <Users />,

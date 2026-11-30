@@ -123,6 +123,23 @@ impl UserService {
         Ok(self.to_user_dto(&user))
     }
 
+    /// Resolves a current tenant actor while excluding deactivated staff accounts.
+    pub async fn get_active_user(&self, id: &str) -> Result<UserDTO> {
+        let spec = FilterSpec::new()
+            .with_predicate("id", FilterOp::Eq(id.to_owned()))
+            .with_predicate("deleted_at", FilterOp::IsNull)
+            .with_pagination(0, 1);
+        let users = self.users.list(None, &spec).await?;
+        users
+            .as_slice()
+            .first()
+            .map(|user| self.to_user_dto(user))
+            .ok_or_else(|| Error::NotFound {
+                entity: "user",
+                id: id.to_owned(),
+            })
+    }
+
     pub async fn list_users(&self) -> Result<Vec<UserDTO>> {
         let filter = FilterSpec::new()
             .with_predicate("deleted_at", FilterOp::IsNull)

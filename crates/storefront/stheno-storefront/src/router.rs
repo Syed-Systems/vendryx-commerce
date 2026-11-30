@@ -14,14 +14,14 @@ use minijinja::{
     AutoEscape, Environment,
 };
 use serde::Deserialize;
-use serde_json::{json, Map};
+use serde_json::{json, Value as JsonValue};
 use sha2::{Digest, Sha256};
-use std::path::PathBuf;
+use std::collections::BTreeMap;
 use std::sync::Arc;
 use stheno_api_core::entitlements::Entitlements;
 use stheno_api_store::product_expand::StoreProduct;
-use stheno_store::StoreService;
-use themes::ThemeRegistry;
+use stheno_store::{BrandingDTO, StoreService};
+use themes::{LoadedTheme, ThemeRegistry};
 
 /// Dependencies used to serve storefront routes for the current tenant.
 pub struct StorefrontContext {
@@ -29,45 +29,38 @@ pub struct StorefrontContext {
     pub loaders: LoaderContext,
 }
 
-struct StarterRenderer {
-    environment: Environment<'static>,
-    settings: Map<String, serde_json::Value>,
-    style_block: Value,
-    csp: HeaderValue,
-}
-
 struct RouterState {
     ctx: StorefrontContext,
     registry: Arc<ThemeRegistry>,
-    starter: Option<StarterRenderer>,
+    environments: BTreeMap<String, Environment<'static>>,
 }
 
 /// Routes served inside the engine's tenant layer.
 pub fn storefront_router(ctx: StorefrontContext) -> Router {
-    let directory = std::env::var_os("STHENO_THEMES_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("themes"));
-    let registry = Arc::new(ThemeRegistry::load(&directory));
-    // Phase 1 has one opt-in reference theme. Merchant theme selection is stored in Phase 2.
-    let starter = registry.get("_starter").and_then(|theme| {
-        let settings = tokens::merge(theme.manifest(), &json!({}));
-        let css = tokens::style_block(theme.manifest(), &settings);
-        let hash = STANDARD.encode(Sha256::digest(css.as_bytes()));
-        let csp = HeaderValue::from_str(&format!(
-            "default-src 'self'; script-src 'self'; style-src 'self' 'sha256-{hash}'; img-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
-        )).ok()?;
-        let mut environment = render::environment(theme.directory());
-        filters::register(&mut environment, Arc::clone(&registry), "_starter", Default::default());
-        Some(StarterRenderer {
-            environment,
-            settings,
-            style_block: Value::from_safe_string(css),
-            csp,
-        })
-    });
+    storefront_router_with_registry(ctx, Arc::new(ThemeRegistry::load_configured()))
+}
+
+/// Shares the installed theme catalog with the admin Appearance API.
+pub fn storefront_router_with_registry(
+    ctx: StorefrontContext,
+    registry: Arc<ThemeRegistry>,
+) -> Router {
+    let mut environments = BTreeMap::new();
+    for id in registry.ids() {
+        if let Some(theme) = registry.get(&id) {
+            let mut environment = render::environment(theme.directory());
+            filters::register(
+                &mut environment,
+                Arc::clone(&registry),
+                &id,
+                Default::default(),
+            );
+            environments.insert(id, environment);
+        }
+    }
     let state = Arc::new(RouterState {
         ctx,
-        starter,
+        environments,
         registry: Arc::clone(&registry),
     });
 
@@ -140,7 +133,7 @@ async fn home(
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
 ) -> Response {
-    if state.starter.is_none() {
+    if state.environments.is_empty() {
         return match loaders::resolve_region(&state.ctx.loaders, &country).await {
             Ok(_) => skeleton(&state.ctx).await,
             Err(error) => loader_response(error),
@@ -168,7 +161,7 @@ async fn listing(
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
 ) -> Response {
-    if state.starter.is_none() {
+    if state.environments.is_empty() {
         return not_found();
     }
     match loaders::load_listing(&state.ctx.loaders, &country, query.page).await {
@@ -193,7 +186,7 @@ async fn category(
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
 ) -> Response {
-    if state.starter.is_none() {
+    if state.environments.is_empty() {
         return not_found();
     }
     match loaders::load_category_listing(&state.ctx.loaders, &country, &handle, query.page).await {
@@ -213,7 +206,7 @@ async fn collection(
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
 ) -> Response {
-    if state.starter.is_none() {
+    if state.environments.is_empty() {
         return not_found();
     }
     match loaders::load_collection_listing(&state.ctx.loaders, &country, &handle, query.page).await
@@ -233,7 +226,7 @@ async fn product(
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
 ) -> Response {
-    if state.starter.is_none() {
+    if state.environments.is_empty() {
         return not_found();
     }
     match loaders::load_product(&state.ctx.loaders, &country, &handle).await {
@@ -258,11 +251,40 @@ async fn render_page(
     template: &str,
     page: PageData,
 ) -> Response {
-    let Some(starter) = &state.starter else {
+    let active = match state.ctx.store_service.read_active_theme_setting().await {
+        Ok(setting) => setting,
+        Err(error) => return internal_error(error),
+    };
+    let selected = active.as_ref().and_then(|setting| {
+        state
+            .registry
+            .get(&setting.theme_id)
+            .map(|theme| (theme, &setting.values))
+    });
+    let defaults = JsonValue::Null;
+    let Some((theme, values)) = selected.or_else(|| {
+        state
+            .registry
+            .get("_starter")
+            .map(|theme| (theme, &defaults))
+    }) else {
+        return if template == "index" {
+            skeleton(&state.ctx).await
+        } else {
+            not_found()
+        };
+    };
+    let Some(environment) = state.environments.get(theme.id()) else {
         return not_found();
     };
-    let Some(theme) = state.registry.get("_starter") else {
-        return not_found();
+    let merged = tokens::merge(theme.manifest(), values);
+    let css = tokens::style_block(theme.manifest(), &merged);
+    let hash = STANDARD.encode(Sha256::digest(css.as_bytes()));
+    let csp = match HeaderValue::from_str(&format!(
+        "default-src 'self'; script-src 'self'; style-src 'self' 'sha256-{hash}'; img-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    )) {
+        Ok(value) => value,
+        Err(error) => return internal_error(error),
     };
     let branding = match state.ctx.store_service.get_branding().await {
         Ok(branding) => branding,
@@ -283,10 +305,46 @@ async fn render_page(
             .map(|product| ("product", product.product.handle.as_str())),
     );
     let mut headers = cache::page_headers(&tenant_id, &entities, template != "product");
-    headers.insert(
-        HeaderName::from_static("content-security-policy"),
-        starter.csp.clone(),
-    );
+    headers.insert(HeaderName::from_static("content-security-policy"), csp);
+    match render_template(
+        environment,
+        theme,
+        &merged,
+        branding,
+        PageTemplate {
+            path,
+            plan: entitlements.tier().as_str(),
+            name: template,
+            data: page,
+        },
+        css,
+    ) {
+        Ok(html) => (headers, Html(html)).into_response(),
+        Err(error) => internal_error(error),
+    }
+}
+
+struct PageTemplate<'a> {
+    path: &'a str,
+    plan: &'a str,
+    name: &'a str,
+    data: PageData,
+}
+
+fn render_template(
+    environment: &Environment<'_>,
+    theme: &LoadedTheme,
+    values: &serde_json::Map<String, JsonValue>,
+    branding: BrandingDTO,
+    source: PageTemplate<'_>,
+    css: String,
+) -> Result<String, minijinja::Error> {
+    let PageTemplate {
+        path,
+        plan,
+        name: template,
+        data: page,
+    } = source;
     let country = page.region.country_code.to_ascii_lowercase();
     let product_prefix = format!("/{country}/products/");
     let product_url = Value::from_function(move |handle: String| {
@@ -298,18 +356,16 @@ async fn render_page(
     });
     let path_for_page = path.to_owned();
     let page_url = Value::from_function(move |page: usize| format!("{path_for_page}?page={page}"));
-    let (settings, sections) =
-        tokens::template_objects(theme.manifest(), &starter.settings, template);
+    let (settings, sections) = tokens::template_objects(theme.manifest(), values, template);
     let store_name = branding.store_name.unwrap_or_default();
-    let result = starter
-        .environment
+    environment
         .get_template(&format!("{template}.html.j2"))
         .and_then(|template| {
             template.render(context! {
                 store => context! {
                     name => &store_name,
                     logo => branding.logo_url,
-                    plan => entitlements.tier().as_str(),
+                    plan,
                     locale => "en",
                     currency => &page.region.currency_code,
                 },
@@ -326,15 +382,93 @@ async fn render_page(
                 },
                 settings => Serde(settings),
                 sections => Serde(sections),
-                theme_styles => starter.style_block.clone(),
+                theme_styles => Value::from_safe_string(css),
                 product => Serde(page.product),
                 collection => context! { products => Serde(page.products), pagination => Serde(page.pagination) },
             })
-        });
-    match result {
-        Ok(html) => (headers, Html(html)).into_response(),
-        Err(error) => internal_error(error),
+        })
+}
+
+/// Renders an isolated home preview without reading or changing the active theme setting.
+pub async fn preview_theme(
+    ctx: &StorefrontContext,
+    registry: Arc<ThemeRegistry>,
+    theme_id: &str,
+    values: &JsonValue,
+    entitlements: &Entitlements,
+) -> stheno_db::Result<String> {
+    let theme = registry
+        .get(theme_id)
+        .ok_or_else(|| stheno_db::Error::NotFound {
+            entity: "theme",
+            id: theme_id.to_owned(),
+        })?;
+    let regions = ctx.loaders.region_service.list_regions().await?;
+    let country = regions.iter().flat_map(|region| &region.countries).next();
+    let page = if let Some(country) = country {
+        let listing = loaders::load_home(&ctx.loaders, &country.iso_2)
+            .await
+            .map_err(|error| stheno_db::Error::Database(error.to_string()))?;
+        PageData::listing(listing, None)
+    } else {
+        PageData {
+            region: loaders::RegionData {
+                id: String::new(),
+                country_code: String::new(),
+                currency_code: String::new(),
+            },
+            title: None,
+            description: None,
+            products: Vec::new(),
+            product: None,
+            pagination: JsonValue::Null,
+            listing_entity: None,
+        }
+    };
+    let path = format!("/{}", page.region.country_code);
+    let mut environment = render::environment(theme.directory());
+    filters::register(
+        &mut environment,
+        registry.clone(),
+        theme_id,
+        Default::default(),
+    );
+    let asset_registry = Arc::clone(&registry);
+    let asset_theme = theme_id.to_owned();
+    environment.add_filter("asset_url", move |path: String| {
+        asset_registry
+            .get(&asset_theme)
+            .and_then(|theme| assets::preview_asset_url(theme, &path))
+            .ok_or_else(|| {
+                minijinja::Error::new(
+                    minijinja::ErrorKind::InvalidOperation,
+                    "invalid preview asset",
+                )
+            })
+    });
+    let branding = ctx.store_service.get_branding().await?;
+    let merged = tokens::merge(theme.manifest(), values);
+    let css = tokens::style_block(theme.manifest(), &merged);
+    let mut html = render_template(
+        &environment,
+        theme,
+        &merged,
+        branding,
+        PageTemplate {
+            path: &path,
+            plan: entitlements.tier().as_str(),
+            name: "index",
+            data: page,
+        },
+        css,
+    )
+    .map_err(|error| stheno_db::Error::Database(error.to_string()))?;
+
+    let policy = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline' data:; img-src https: data:; form-action 'none'; base-uri 'none'\">";
+    if let Some(head) = html.to_ascii_lowercase().find("<head>") {
+        html.insert_str(head + "<head>".len(), policy);
     }
+    Ok(html)
 }
 
 async fn skeleton(ctx: &StorefrontContext) -> Response {

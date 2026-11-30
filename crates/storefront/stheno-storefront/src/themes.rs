@@ -50,6 +50,14 @@ pub struct ThemeRegistry {
 }
 
 impl ThemeRegistry {
+    /// Loads the pack directory configured for the running engine.
+    pub fn load_configured() -> Self {
+        let directory = std::env::var_os("STHENO_THEMES_DIR")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("themes"));
+        Self::load(&directory)
+    }
+
     /// Loads each immediate theme directory containing a valid theme.json.
     ///
     /// Directories beginning with an underscore are included only when

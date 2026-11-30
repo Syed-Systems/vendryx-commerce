@@ -2,7 +2,7 @@
 
 use axum::extract::{Extension, Path, State};
 use axum::http::StatusCode;
-use axum::response::IntoResponse;
+use axum::response::{IntoResponse, Response};
 use axum::Json;
 use serde::Deserialize;
 use serde_json::json;
@@ -41,6 +41,25 @@ pub struct CreateInviteRequest {
     pub email: String,
     pub role: Option<String>,
     pub metadata: Option<serde_json::Value>,
+}
+
+pub(crate) async fn get_me_for_actor(
+    State(ctx): State<AdminUserContext>,
+    Extension(claims): Extension<stheno_auth::JwtClaims>,
+) -> Result<impl IntoResponse, Response> {
+    let id = claims
+        .actor_id
+        .as_deref()
+        .ok_or_else(crate::appearance::management_forbidden)?;
+    let user = ctx
+        .user_service
+        .get_active_user(id)
+        .await
+        .map_err(|error| match error {
+            stheno_types::Error::NotFound { .. } => crate::appearance::management_forbidden(),
+            error => HttpError(error).into_response(),
+        })?;
+    Ok(Json(json!({"user": user})))
 }
 
 /// GET /admin/users/me
@@ -115,6 +134,57 @@ pub async fn get_user(
 ) -> Result<impl IntoResponse, HttpError> {
     let user = ctx.user_service.get_user(&id).await?;
     Ok((StatusCode::OK, Json(json!({ "user": user }))))
+}
+
+// The same persisted owner/admin roles protect storefront writes and grants of those roles.
+async fn authorize_role_grant(
+    ctx: &AdminUserContext,
+    role: Option<&str>,
+    claims: Option<Extension<stheno_auth::JwtClaims>>,
+) -> Result<(), Response> {
+    if matches!(role, Some("owner" | "admin")) {
+        let Extension(claims) = claims.ok_or_else(crate::appearance::management_forbidden)?;
+        crate::appearance::require_branding_permission(&ctx.user_service, &claims).await?;
+    }
+    Ok(())
+}
+
+pub(crate) async fn create_user_for_actor(
+    State(ctx): State<AdminUserContext>,
+    quota: Option<Extension<crate::AdminQuotaContext>>,
+    claims: Option<Extension<stheno_auth::JwtClaims>>,
+    Json(payload): Json<CreateUserRequest>,
+) -> Result<impl IntoResponse, Response> {
+    authorize_role_grant(&ctx, payload.role.as_deref(), claims).await?;
+    create_user(State(ctx), quota, Json(payload))
+        .await
+        .map_err(IntoResponse::into_response)
+}
+
+pub(crate) async fn update_user_for_actor(
+    State(ctx): State<AdminUserContext>,
+    claims: Option<Extension<stheno_auth::JwtClaims>>,
+    Path(id): Path<String>,
+    Json(payload): Json<UpdateUserRequest>,
+) -> Result<impl IntoResponse, Response> {
+    if payload.role.is_some() {
+        let Extension(claims) = claims.ok_or_else(crate::appearance::management_forbidden)?;
+        crate::appearance::require_branding_permission(&ctx.user_service, &claims).await?;
+    }
+    update_user(State(ctx), Path(id), Json(payload))
+        .await
+        .map_err(IntoResponse::into_response)
+}
+
+pub(crate) async fn create_invite_for_actor(
+    State(ctx): State<AdminUserContext>,
+    claims: Option<Extension<stheno_auth::JwtClaims>>,
+    Json(payload): Json<CreateInviteRequest>,
+) -> Result<impl IntoResponse, Response> {
+    authorize_role_grant(&ctx, payload.role.as_deref(), claims).await?;
+    create_invite(State(ctx), Json(payload))
+        .await
+        .map_err(IntoResponse::into_response)
 }
 
 /// POST /admin/users

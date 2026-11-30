@@ -59,6 +59,7 @@ stheno-sales-channel = { workspace = true }
 stheno-tax = { workspace = true }
 stheno-store = { workspace = true }
 stheno-storefront = { workspace = true }
+stheno-cdn-cloudflare = { workspace = true }
 stheno-translation = { workspace = true }
 stheno-reporting = { workspace = true }
 stheno-file = { workspace = true }

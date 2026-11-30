@@ -301,9 +301,12 @@ Status values: `todo`, `in progress (<date>)`, `blocked: <reason>`, `done (<comm
 | T1.8 | Confirm Cloudflare plan facts (owner input) and record them | — | done (092bb59) |
 | T1.9 | `scripts/check-theme-pack.sh` gate, wired into CI | T1.2 | done (204b525) |
 | T1.10 | `themes/_starter` reference theme, passing the gate | T1.4, T1.5, T1.7, T1.9 | done (9db4df0) |
-| T2.1 | Migration: per-tenant theme selection and token values | T0.1 | todo |
-| T2.2 | Admin endpoints for themes and appearance, with validation and purge | T1.2, T2.1 | todo |
-| T2.3 | Admin Appearance screen generated from `theme.json` | T2.2 | todo |
+| T2.1 | Migration: per-tenant theme selection and token values | T0.1 | done (268e363) |
+| T2.2 | Admin endpoints for themes and appearance, with validation and purge | T1.2, T2.1, T2.4, T2.5 | done (6736f4c) |
+| T2.3 | Admin Appearance screen generated from `theme.json` | T2.2 | done (c0eedcf) |
+| T2.4 | Durable hostname purge queue | T2.1 | done (87d0d7f) |
+| T2.5 | Shared branding and appearance authorization | — | done (6736f4c) |
+| T2.6 | Render the persisted active theme and token values | T2.1, T1.7 | done (b7263e5) |
 | T3.1 | Convert `maison-cuir` (Maison Véla) | T1.10 | todo |
 | T3.2 | Convert `hydro-vessel` (KOVA) | T1.10 | todo |
 | T3.3 | Convert `homedine-eco` (Homedine) | T1.10 | todo |
@@ -755,12 +758,33 @@ Verify with the migrated category and collection cases in the T1.5 loader tests.
   `<input type="range">` showing the value and unit, select/font → `<select>`, text →
   `<input maxLength>`, richtext → `<textarea>`, image → an `<input type="file">` handled the same way as the logo field in `branding-view.tsx` (around line 437), url →
   `<input type="url">`, boolean → checkbox. Show field errors from the 400 response next to the
-  matching control by `path`. The live preview reuses the iframe preview in
-  `apps/admin/src/routes/branding/branding-view.tsx`.
+  matching control by `path`. Link to Appearance from the Settings sidebar. Reuse the branding
+  iframe pattern with sandboxed `srcDoc` fed by the read-only draft preview response.
 - **Acceptance (tests):** one test per control type rendering from a fixture manifest; one test
   that a 400 response puts the error message under the right control; one test that adding a
   token to the fixture manifest renders a new control with no code change.
 - **Verify:** admin global gates (section 1.4).
+
+#### T2.4 Durable hostname purge queue
+
+Use the scheduler's existing Postgres job lock and the Cloudflare provider. Store a coalesced
+queue entry per tenant in `store.theme_purge` with forced RLS, generations, and a delivery lease.
+Enqueue in the appearance transaction and retry failed deliveries from the scheduler. Verify that
+rolling back a save removes its enqueue and that a leased generation cannot acknowledge a newer
+change. See the migrated T2.2 appearance tests.
+
+#### T2.5 Shared branding and appearance authorization
+
+Require the signed actor to hold the existing tenant owner or admin role when writing branding
+or appearance. Apply the same restriction to granting those roles through staff and invitation
+routes. Verify a 403 for an ordinary staff actor in the migrated T2.2 appearance tests.
+
+#### T2.6 Render the persisted active theme and token values
+
+Share the installed registry between Admin and the Rust renderer. Render each tenant's active
+theme and validated token values on a fresh origin request. Keep the opt-in starter fallback
+for tenants without a usable saved theme. Verify a change to the saved CSS and section values
+in the starter acceptance test.
 
 ### Phase 3 — themes
 
