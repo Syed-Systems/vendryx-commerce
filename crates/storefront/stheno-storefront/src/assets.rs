@@ -11,6 +11,7 @@ use axum::{
     routing::get,
     Router,
 };
+use base64::{engine::general_purpose::STANDARD, Engine as _};
 use sha2::{Digest, Sha256};
 use std::path::{Component, Path as FilePath, PathBuf};
 use std::sync::Arc;
@@ -39,6 +40,20 @@ pub fn asset_url(theme: &LoadedTheme, path: &str) -> Option<String> {
         "/theme-assets/{}/{hash}/{encoded_path}",
         theme.id()
     ))
+}
+
+pub(crate) fn preview_asset_url(theme: &LoadedTheme, path: &str) -> Option<String> {
+    if path.to_ascii_lowercase().ends_with(".js") {
+        return Some("about:blank".to_owned());
+    }
+    let mime = content_type(path)?.value.split(';').next()?;
+    let relative = safe_relative_path(path)?;
+    let file = resolve_asset_path(theme, &relative)?;
+    if std::fs::metadata(&file).ok()?.len() > 1024 * 1024 {
+        return None;
+    }
+    let bytes = std::fs::read(file).ok()?;
+    Some(format!("data:{mime};base64,{}", STANDARD.encode(bytes)))
 }
 
 async fn serve_asset(

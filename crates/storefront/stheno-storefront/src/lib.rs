@@ -20,4 +20,6 @@ pub mod themes;
 pub mod tokens;
 
 #[cfg(feature = "renderer")]
-pub use router::{storefront_router, StorefrontContext};
+pub use router::{
+    preview_theme, storefront_router, storefront_router_with_registry, StorefrontContext,
+};

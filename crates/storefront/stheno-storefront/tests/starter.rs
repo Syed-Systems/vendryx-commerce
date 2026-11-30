@@ -6,7 +6,7 @@ use axum::{
 use rust_decimal::Decimal;
 use std::{ffi::OsString, path::Path, sync::Arc};
 use stheno_api_core::entitlements::{Tier, TierConfig};
-use stheno_db::{create_pool, testing::TestDb};
+use stheno_db::{create_pool, tenant, testing::TestDb};
 use stheno_inventory::InventoryService;
 use stheno_pricing::{dto::CreatePriceInput, PricingService};
 use stheno_product::{
@@ -174,15 +174,37 @@ async fn starter_renders_home_listing_and_product() {
         .resolve(Tier::Free, &Default::default())
         .unwrap();
     let router = storefront_router(StorefrontContext {
-        store_service,
+        store_service: store_service.clone(),
         loaders: LoaderContext {
             product_service,
             region_service,
             pricing_service,
-            inventory_service: Arc::new(InventoryService::new(pool)),
+            inventory_service: Arc::new(InventoryService::new(pool.clone())),
         },
     })
     .layer(Extension(Arc::new(entitlements)));
+
+    let (status, _, before_appearance) = get(&router, "/us").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(before_appearance.contains("Objects for everyday rituals"));
+    tenant::with_tenant_conn(&pool, move |conn| {
+        Box::pin(async move {
+            store_service
+                .save_active_theme_setting_on(
+                    conn,
+                    "starter",
+                    &serde_json::json!({"canvas":"#E0E0E0","hero.heading":"Merchant heading"}),
+                    "fixture-owner",
+                )
+                .await
+        })
+    })
+    .await
+    .unwrap();
+    let (status, _, after_appearance) = get(&router, "/us").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(after_appearance.contains("Merchant heading"));
+    assert!(after_appearance.contains("--theme-canvas:#E0E0E0;"));
 
     for path in [
         "/us".to_owned(),
@@ -238,5 +260,6 @@ async fn starter_renders_home_listing_and_product() {
         assert_eq!(headers[header::CACHE_CONTROL], "private, no-store");
     }
     drop(router);
+    drop(pool);
     db.drop().await;
 }
