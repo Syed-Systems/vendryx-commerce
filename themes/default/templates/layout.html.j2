@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="{{ store.locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title and page.title != store.name %}{{ page.title }} · {% endif %}{{ store.name }}</title>
+  <meta name="description" content="{{ page.description }}">
+  {% if page.canonical %}<link rel="canonical" href="{{ page.canonical }}">{% endif %}
+  <link rel="stylesheet" href="{{ "theme.css" | asset_url }}">
+  <style>{{ theme_styles }}</style>
+  <script src="{{ "islands/nav.js" | asset_url }}" defer></script>
+</head>
+<body>
+  <div class="nav-sentinel" data-nav-sentinel aria-hidden="true"></div>
+  <div class="site-chrome" data-site-chrome data-scrolled="false">
+    {% if settings.show_announcement %}
+    <div class="announce-bar">
+      <a class="announce-bar__link content-container" href="{{ routes.listing }}">
+        <span class="announce-bar__dot" aria-hidden="true"></span>
+        <span>{{ settings.announcement_text }}</span>
+        <span class="announce-bar__sep" aria-hidden="true">—</span>
+        <span class="announce-bar__cta">{{ settings.announcement_cta }}</span>
+      </a>
+    </div>
+    {% endif %}
+    <header class="site-header">
+      <div class="site-header__inner content-container">
+        <nav class="site-nav label-nav" aria-label="Main navigation">
+          <a class="tap" href="{{ routes.home }}">Home</a>
+          <a class="tap" href="{{ routes.listing }}">Shop All</a>
+        </nav>
+        <a class="site-brand" href="{{ routes.home }}">
+          {% if store.logo %}<img src="{{ store.logo }}" alt="">{% endif %}
+          <span class="site-brand__text">
+            <span class="site-brand__name">{{ store.name }}</span>
+            {% if settings.brand_subtitle %}<span class="site-brand__sub">{{ settings.brand_subtitle }}</span>{% endif %}
+          </span>
+        </a>
+        <div class="site-actions label-nav">
+          <a class="tap" href="{{ routes.listing }}">
+            <svg aria-hidden="true" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <span>Browse</span>
+          </a>
+        </div>
+      </div>
+    </header>
+  </div>
+  {% block content %}{% endblock %}
+  <footer class="site-footer">
+    <div class="content-container">
+      <div class="site-footer__top">
+        <div>
+          <a class="site-footer__brand-name" href="{{ routes.home }}">{{ store.name }}</a>
+          {% if settings.footer_subtitle %}<span class="site-footer__brand-sub">{{ settings.footer_subtitle }}</span>{% endif %}
+          {% if settings.footer_description %}<p class="site-footer__statement">{{ settings.footer_description }}</p>{% endif %}
+        </div>
+        <nav class="site-footer__nav" aria-label="Footer navigation">
+          <h2 class="label-eyebrow site-footer__nav-title">Explore</h2>
+          <ul class="site-footer__nav-list">
+            <li><a class="tap" href="{{ routes.home }}">Home</a></li>
+            <li><a class="tap" href="{{ routes.listing }}">Shop All</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__bottom">
+        <span>{{ store.name }}</span>
+        {% include "core/attribution.html.j2" %}
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
