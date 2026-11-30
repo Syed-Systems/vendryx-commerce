@@ -34,7 +34,8 @@ use stheno_db::tenant;
 use stheno_platform::PlatformService;
 
 /// Paths answered without a tenant, because they exist to report on the process itself.
-const TENANT_FREE_PATHS: [&str; 2] = ["/health", "/"];
+/// `/` is only tenant-free when the engine storefront is disabled.
+const HEALTH_PATH: &str = "/health";
 
 #[derive(Clone)]
 pub struct TenantLayerState {
@@ -53,6 +54,8 @@ pub struct TenantLayerState {
     /// domain registry, `STHENO_TENANT` naming the only tenant there is. It is `None` for
     /// a hosted deployment, where an unknown host must 404.
     pub fallback_tenant: Option<String>,
+    /// When true, `GET /` runs inside the tenant scope and redirects to `/{country}`.
+    pub engine_storefront: bool,
 }
 
 fn not_found() -> Response {
@@ -72,7 +75,7 @@ pub async fn resolve_tenant(
     next: Next,
 ) -> Response {
     let path = request.uri().path();
-    if TENANT_FREE_PATHS.contains(&path) {
+    if path == HEALTH_PATH || (!state.engine_storefront && path == "/") {
         return next.run(request).await;
     }
 
