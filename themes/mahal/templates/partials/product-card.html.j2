@@ -1,0 +1,24 @@
+<article class="product-card" data-card-style="{{ settings.card_style }}" data-image-aspect="{{ settings.image_aspect }}">
+  <a class="product-card__link" href="{{ routes.product(product.handle) }}">
+    <div class="product-card__media">
+      {% if product.thumbnail %}
+      <img src="{{ product.thumbnail | image_url(640) }}" alt="{{ product.title }}">
+      {% else %}
+      <div class="product-media-placeholder" aria-hidden="true"></div>
+      {% endif %}
+      {% if product.variants and product.variants[0].calculated_price and product.variants[0].calculated_price.calculated_price and product.variants[0].calculated_price.calculated_price.price_list_type == "sale" %}
+      <span class="product-card__badge product-card__badge--sale">Sale</span>
+      {% endif %}
+      <span class="product-card__chip" aria-hidden="true">View Details</span>
+    </div>
+    <div class="product-card__body">
+      <div class="product-card__header">
+        <h2>{{ product.title }}</h2>
+        {% include "partials/price.html.j2" %}
+      </div>
+      {% if product.variants and product.variants | length > 1 %}
+      <p class="product-card__meta">{{ product.variants | length }} options</p>
+      {% endif %}
+    </div>
+  </a>
+</article>
