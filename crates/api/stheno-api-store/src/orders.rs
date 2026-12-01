@@ -55,15 +55,12 @@ async fn caller_customer_id(
     ctx: &StoreOrderContext,
     headers: &axum::http::HeaderMap,
 ) -> Result<String, Response> {
-    let token = headers
-        .get(axum::http::header::AUTHORIZATION)
-        .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.strip_prefix("Bearer "))
+    let token = crate::customers::shopper_token(headers)
         .ok_or_else(|| unauthorized("Missing Authorization bearer token"))?;
 
     let claims = ctx
         .auth_service
-        .verify_jwt(token)
+        .verify_jwt(&token)
         .await
         .map_err(|_| unauthorized("Invalid or expired token"))?;
 
@@ -346,19 +343,7 @@ pub async fn submit_order_payment_proof(
     Path(order_id): Path<String>,
     Json(body): Json<SubmitOrderPaymentProofRequest>,
 ) -> Result<Json<stheno_order::OrderPaymentProofDTO>, Response> {
-    let token = headers
-        .get(axum::http::header::AUTHORIZATION)
-        .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.strip_prefix("Bearer "))
-        .ok_or_else(|| unauthorized("Missing Authorization bearer token"))?;
-    let claims = ctx
-        .auth_service
-        .verify_jwt(token)
-        .await
-        .map_err(|_| unauthorized("Invalid or expired token"))?;
-    let customer_id = claims
-        .actor_id
-        .ok_or_else(|| unauthorized("Token is not bound to a customer"))?;
+    let customer_id = caller_customer_id(&ctx, &headers).await?;
 
     let proof = ctx
         .order_service
@@ -430,19 +415,7 @@ pub async fn get_order_payment_proof(
     headers: axum::http::HeaderMap,
     Path(order_id): Path<String>,
 ) -> Result<Json<serde_json::Value>, Response> {
-    let token = headers
-        .get(axum::http::header::AUTHORIZATION)
-        .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.strip_prefix("Bearer "))
-        .ok_or_else(|| unauthorized("Missing Authorization bearer token"))?;
-    let claims = ctx
-        .auth_service
-        .verify_jwt(token)
-        .await
-        .map_err(|_| unauthorized("Invalid or expired token"))?;
-    let customer_id = claims
-        .actor_id
-        .ok_or_else(|| unauthorized("Token is not bound to a customer"))?;
+    let customer_id = caller_customer_id(&ctx, &headers).await?;
     let proof = ctx
         .order_service
         .get_manual_payment_proof(&order_id, &customer_id)

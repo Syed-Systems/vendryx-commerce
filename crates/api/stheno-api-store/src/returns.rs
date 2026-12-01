@@ -1,6 +1,5 @@
 //! Store Returns API handlers (TASKS P6-20, F6).
 use axum::extract::{Path, Query, State};
-use axum::http::header::AUTHORIZATION;
 use axum::http::HeaderMap;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -206,14 +205,11 @@ async fn current_customer_id(
     ctx: &StoreReturnContext,
     headers: &HeaderMap,
 ) -> Result<String, Response> {
-    let token = headers
-        .get(AUTHORIZATION)
-        .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.strip_prefix("Bearer "))
+    let token = crate::customers::shopper_token(headers)
         .ok_or_else(|| unauthorized("Missing Authorization bearer token"))?;
     let claims = ctx
         .auth_service
-        .verify_jwt(token)
+        .verify_jwt(&token)
         .await
         .map_err(|_| unauthorized("Invalid or expired token"))?;
     claims

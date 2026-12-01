@@ -6,7 +6,7 @@
 
 use axum::extract::Path;
 use axum::extract::State;
-use axum::http::header::AUTHORIZATION;
+use axum::http::header::{AUTHORIZATION, COOKIE};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::Json;
@@ -44,24 +44,41 @@ fn unauthorized(message: &str) -> Response {
         .into_response()
 }
 
-fn bearer_token(headers: &HeaderMap) -> Option<&str> {
-    headers
-        .get(AUTHORIZATION)?
-        .to_str()
-        .ok()?
-        .strip_prefix("Bearer ")
+pub(crate) const SHOPPER_SESSION_COOKIE: &str = "__Host-stheno-shopper";
+
+pub(crate) fn shopper_token(headers: &HeaderMap) -> Option<String> {
+    if let Some(bearer) = headers
+        .get(AUTHORIZATION)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.strip_prefix("Bearer "))
+        .map(str::trim)
+        .filter(|token| !token.is_empty())
+    {
+        return Some(bearer.to_owned());
+    }
+
+    headers.get_all(COOKIE).iter().find_map(|header_value| {
+        header_value.to_str().ok().and_then(|cookies| {
+            cookies.split(';').find_map(|cookie| {
+                let (name, value) = cookie.trim().split_once('=')?;
+                let trimmed = value.trim();
+                (name.trim() == SHOPPER_SESSION_COOKIE && !trimmed.is_empty())
+                    .then(|| trimmed.to_owned())
+            })
+        })
+    })
 }
 
 pub async fn get_current_customer(
     State(ctx): State<StoreCustomerContext>,
     headers: HeaderMap,
 ) -> Result<Json<GetCustomerResponse>, Response> {
-    let token =
-        bearer_token(&headers).ok_or_else(|| unauthorized("Missing Authorization bearer token"))?;
+    let token = shopper_token(&headers)
+        .ok_or_else(|| unauthorized("Missing Authorization bearer token"))?;
 
     let claims = ctx
         .auth_service
-        .verify_jwt(token)
+        .verify_jwt(&token)
         .await
         .map_err(|_| unauthorized("Invalid or expired token"))?;
 
@@ -110,11 +127,11 @@ pub async fn create_customer(
 ) -> Result<Response, Response> {
     let Json(body) = body.unwrap_or_default();
 
-    let token =
-        bearer_token(&headers).ok_or_else(|| unauthorized("Missing Authorization bearer token"))?;
+    let token = shopper_token(&headers)
+        .ok_or_else(|| unauthorized("Missing Authorization bearer token"))?;
     let claims = ctx
         .auth_service
-        .verify_jwt(token)
+        .verify_jwt(&token)
         .await
         .map_err(|_| unauthorized("Invalid or expired token"))?;
 
@@ -189,10 +206,10 @@ async fn current_customer_id(
     headers: &HeaderMap,
 ) -> Result<String, Response> {
     let token =
-        bearer_token(headers).ok_or_else(|| unauthorized("Missing Authorization bearer token"))?;
+        shopper_token(headers).ok_or_else(|| unauthorized("Missing Authorization bearer token"))?;
     let claims = ctx
         .auth_service
-        .verify_jwt(token)
+        .verify_jwt(&token)
         .await
         .map_err(|_| unauthorized("Invalid or expired token"))?;
     claims
@@ -480,4 +497,60 @@ pub async fn delete_my_address(
     Ok(Json(serde_json::json!({
         "id": address_id, "object": "address", "deleted": true,
     })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{shopper_token, SHOPPER_SESSION_COOKIE};
+    use axum::http::{header, HeaderMap, HeaderValue};
+
+    #[test]
+    fn shopper_token_prefers_bearer_over_cookie() {
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            header::AUTHORIZATION,
+            HeaderValue::from_static("Bearer  bearer-jwt "),
+        );
+        headers.insert(
+            header::COOKIE,
+            HeaderValue::from_static("__Host-stheno-shopper=cookie-jwt"),
+        );
+
+        assert_eq!(shopper_token(&headers).as_deref(), Some("bearer-jwt"));
+    }
+
+    #[test]
+    fn shopper_token_reads_host_cookie_without_bearer() {
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            header::COOKIE,
+            HeaderValue::from_static("other=1; __Host-stheno-shopper=cookie-jwt=1; tail=2"),
+        );
+
+        assert_eq!(shopper_token(&headers).as_deref(), Some("cookie-jwt=1"));
+    }
+
+    #[test]
+    fn shopper_token_falls_back_from_blank_bearer_and_ignores_empty_cookie() {
+        let mut headers = HeaderMap::new();
+        headers.insert(header::AUTHORIZATION, HeaderValue::from_static("Bearer   "));
+        headers.append(header::COOKIE, HeaderValue::from_static("other=1"));
+        headers.append(
+            header::COOKIE,
+            HeaderValue::from_str(&format!("{SHOPPER_SESSION_COOKIE}=second-header-jwt"))
+                .expect("valid header"),
+        );
+
+        assert_eq!(
+            shopper_token(&headers).as_deref(),
+            Some("second-header-jwt")
+        );
+
+        let mut empty_cookie = HeaderMap::new();
+        empty_cookie.insert(
+            header::COOKIE,
+            HeaderValue::from_static("__Host-stheno-shopper=   "),
+        );
+        assert_eq!(shopper_token(&empty_cookie), None);
+    }
 }
