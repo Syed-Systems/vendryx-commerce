@@ -7,6 +7,8 @@ pub mod assets;
 #[cfg(feature = "renderer")]
 pub mod cache;
 #[cfg(feature = "renderer")]
+pub mod cart;
+#[cfg(feature = "renderer")]
 pub mod filters;
 #[cfg(feature = "renderer")]
 pub mod loaders;
@@ -16,6 +18,10 @@ pub mod region;
 pub mod render;
 #[cfg(feature = "renderer")]
 mod router;
+#[cfg(feature = "renderer")]
+pub mod seo;
+#[cfg(feature = "renderer")]
+pub mod session;
 #[cfg(feature = "renderer")]
 pub mod store_api;
 #[cfg(feature = "renderer")]

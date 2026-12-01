@@ -1,4 +1,7 @@
-use crate::{assets, cache, filters, loaders, region, render, store_api::StoreApi, themes, tokens};
+use crate::{
+    assets, cache, cart, filters, loaders, region, render, seo, session, store_api::StoreApi,
+    themes, tokens,
+};
 use axum::{
     extract::{Extension, OriginalUri, Path, Query, State},
     http::{header, HeaderMap, HeaderName, HeaderValue, StatusCode},
@@ -59,23 +62,45 @@ pub fn storefront_router_with_registry(
             environments.insert(id, environment);
         }
     }
+    let store_api = ctx.store_api.clone();
+    let region_service = Arc::clone(&ctx.loaders.region_service);
+    let seo_state = seo::SeoState {
+        store_service: Arc::clone(&ctx.store_service),
+        loaders: ctx.loaders.clone(),
+    };
     let state = Arc::new(RouterState {
         ctx,
         environments,
         registry: Arc::clone(&registry),
     });
 
-    Router::new()
+    let mut router = Router::new()
         .route("/", get(root_redirect))
         .route("/{country}", get(home))
         .route("/{country}/store", get(listing))
         .route("/{country}/categories/{*handle}", get(category))
         .route("/{country}/collections/{handle}", get(collection))
         .route("/{country}/products/{handle}", get(product))
+        .route("/{country}/cart", get(cart_page))
         .route("/{country}/about", get(about_page))
         .route("/{country}/policies/{handle}", get(policy_page))
         .with_state(state)
-        .merge(assets::asset_router(registry))
+        .merge(seo::seo_router(seo_state))
+        .merge(assets::asset_router(registry));
+
+    if let Some(store_api) = store_api {
+        router = router
+            .merge(session::session_router(session::SessionState {
+                store_api: store_api.clone(),
+                region_service: Arc::clone(&region_service),
+            }))
+            .merge(cart::cart_action_routes(cart::CartState {
+                store_api,
+                region_service,
+            }));
+    }
+
+    router
 }
 
 #[derive(Deserialize)]
@@ -95,9 +120,14 @@ struct PageData {
     body: Option<String>,
     products: Vec<StoreProduct>,
     product: Option<StoreProduct>,
+    cart: JsonValue,
     pagination: serde_json::Value,
     listing_entity: Option<(&'static str, String)>,
     store_page_handle: Option<String>,
+    canonical_url: Option<String>,
+    og: Option<seo::OpenGraphMeta>,
+    json_ld: Option<String>,
+    is_private: bool,
 }
 
 impl PageData {
@@ -116,9 +146,14 @@ impl PageData {
             body: None,
             products: data.products,
             product: None,
+            cart: JsonValue::Null,
             pagination,
             listing_entity: None,
             store_page_handle: None,
+            canonical_url: None,
+            og: None,
+            json_ld: None,
+            is_private: false,
         }
     }
 
@@ -130,9 +165,14 @@ impl PageData {
             body: None,
             products: Vec::new(),
             product: Some(product),
+            cart: JsonValue::Null,
             pagination: serde_json::Value::Null,
             listing_entity: None,
             store_page_handle: None,
+            canonical_url: None,
+            og: None,
+            json_ld: None,
+            is_private: false,
         }
     }
 
@@ -149,9 +189,33 @@ impl PageData {
             body: Some(body),
             products: Vec::new(),
             product: None,
+            cart: JsonValue::Null,
             pagination: serde_json::Value::Null,
             listing_entity: None,
             store_page_handle: Some(handle),
+            canonical_url: None,
+            og: None,
+            json_ld: None,
+            is_private: false,
+        }
+    }
+
+    fn cart(region: loaders::RegionData, cart: JsonValue) -> Self {
+        Self {
+            region,
+            title: Some("Cart".to_owned()),
+            description: None,
+            body: None,
+            products: Vec::new(),
+            product: None,
+            cart,
+            pagination: serde_json::Value::Null,
+            listing_entity: None,
+            store_page_handle: None,
+            canonical_url: None,
+            og: None,
+            json_ld: None,
+            is_private: true,
         }
     }
 }
@@ -180,6 +244,7 @@ async fn home(
     Path(country): Path<String>,
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
+    headers: HeaderMap,
 ) -> Response {
     if region::is_file_like_segment(&country) {
         return not_found();
@@ -195,6 +260,7 @@ async fn home(
             render_page(
                 &state,
                 uri.path(),
+                &headers,
                 &entitlements,
                 "index",
                 PageData::listing(data, None),
@@ -211,6 +277,7 @@ async fn listing(
     Query(query): Query<PageQuery>,
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
+    headers: HeaderMap,
 ) -> Response {
     if region::is_file_like_segment(&country) {
         return not_found();
@@ -223,6 +290,7 @@ async fn listing(
             render_page(
                 &state,
                 uri.path(),
+                &headers,
                 &entitlements,
                 "collection",
                 PageData::listing(data, Some("Shop".to_owned())),
@@ -239,6 +307,7 @@ async fn category(
     Query(query): Query<PageQuery>,
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
+    headers: HeaderMap,
 ) -> Response {
     if region::is_file_like_segment(&country) {
         return not_found();
@@ -250,7 +319,15 @@ async fn category(
         Ok(data) => {
             let mut page = PageData::listing(data.listing, Some(data.category.name));
             page.listing_entity = Some(("category", data.category.id.to_string()));
-            render_page(&state, uri.path(), &entitlements, "collection", page).await
+            render_page(
+                &state,
+                uri.path(),
+                &headers,
+                &entitlements,
+                "collection",
+                page,
+            )
+            .await
         }
         Err(error) => loader_response(&state, uri.path(), &entitlements, error).await,
     }
@@ -262,6 +339,7 @@ async fn collection(
     Query(query): Query<PageQuery>,
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
+    headers: HeaderMap,
 ) -> Response {
     if region::is_file_like_segment(&country) {
         return not_found();
@@ -274,7 +352,15 @@ async fn collection(
         Ok(data) => {
             let mut page = PageData::listing(data.listing, Some(data.collection.title));
             page.listing_entity = Some(("collection", data.collection.id));
-            render_page(&state, uri.path(), &entitlements, "collection", page).await
+            render_page(
+                &state,
+                uri.path(),
+                &headers,
+                &entitlements,
+                "collection",
+                page,
+            )
+            .await
         }
         Err(error) => loader_response(&state, uri.path(), &entitlements, error).await,
     }
@@ -285,6 +371,7 @@ async fn product(
     Path((country, handle)): Path<(String, String)>,
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
+    headers: HeaderMap,
 ) -> Response {
     if region::is_file_like_segment(&country) {
         return not_found();
@@ -297,6 +384,7 @@ async fn product(
             render_page(
                 &state,
                 uri.path(),
+                &headers,
                 &entitlements,
                 "product",
                 PageData::product(data.region, data.product),
@@ -307,13 +395,57 @@ async fn product(
     }
 }
 
+async fn cart_page(
+    State(state): State<Arc<RouterState>>,
+    Path(country): Path<String>,
+    Extension(entitlements): Extension<Arc<Entitlements>>,
+    OriginalUri(uri): OriginalUri,
+    headers: HeaderMap,
+) -> Response {
+    if region::is_file_like_segment(&country) {
+        return not_found();
+    }
+    if state.environments.is_empty() {
+        return not_found();
+    }
+    let Some(store_api) = &state.ctx.store_api else {
+        return not_found();
+    };
+    let region_data = match loaders::resolve_region(&state.ctx.loaders, &country).await {
+        Ok(region_data) => region_data,
+        Err(error) => return loader_response(&state, uri.path(), &entitlements, error).await,
+    };
+    let cart_json = match cart::load_cart_for_page(store_api, &headers, &entitlements).await {
+        Ok(cart) => cart,
+        Err(error) => return internal_error(error),
+    };
+    render_page(
+        &state,
+        uri.path(),
+        &headers,
+        &entitlements,
+        "cart",
+        PageData::cart(region_data, cart_json),
+    )
+    .await
+}
+
 async fn about_page(
     State(state): State<Arc<RouterState>>,
     Path(country): Path<String>,
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
+    headers: HeaderMap,
 ) -> Response {
-    render_store_page(&state, &country, "about", &entitlements, uri.path()).await
+    render_store_page(
+        &state,
+        &country,
+        "about",
+        &headers,
+        &entitlements,
+        uri.path(),
+    )
+    .await
 }
 
 async fn policy_page(
@@ -321,14 +453,24 @@ async fn policy_page(
     Path((country, handle)): Path<(String, String)>,
     Extension(entitlements): Extension<Arc<Entitlements>>,
     OriginalUri(uri): OriginalUri,
+    headers: HeaderMap,
 ) -> Response {
-    render_store_page(&state, &country, &handle, &entitlements, uri.path()).await
+    render_store_page(
+        &state,
+        &country,
+        &handle,
+        &headers,
+        &entitlements,
+        uri.path(),
+    )
+    .await
 }
 
 async fn render_store_page(
     state: &RouterState,
     country: &str,
     handle: &str,
+    headers: &HeaderMap,
     entitlements: &Entitlements,
     path: &str,
 ) -> Response {
@@ -361,6 +503,7 @@ async fn render_store_page(
     render_page(
         state,
         path,
+        headers,
         entitlements,
         "page",
         PageData::store_page(region_data, page.title, sanitized_body, page.handle),
@@ -371,9 +514,10 @@ async fn render_store_page(
 async fn render_page(
     state: &RouterState,
     path: &str,
+    request_headers: &HeaderMap,
     entitlements: &Entitlements,
     template: &str,
-    page: PageData,
+    mut page: PageData,
 ) -> Response {
     let active = match state.ctx.store_service.read_active_theme_setting().await {
         Ok(setting) => setting,
@@ -414,28 +558,69 @@ async fn render_page(
         Ok(branding) => branding,
         Err(error) => return internal_error(error),
     };
-    let tenant_id = match stheno_db::tenant::current() {
-        Ok(id) => id,
-        Err(error) => return internal_error(error),
+    let canonical = seo::canonical_url(request_headers, path);
+    page.canonical_url = Some(canonical.clone());
+    if !page.is_private {
+        let store_name = branding.store_name.as_deref().unwrap_or_default();
+        if template == "product" {
+            if let Some(prod) = &page.product {
+                page.og = Some(seo::OpenGraphMeta::product(prod, canonical.clone()));
+                match seo::product_json_ld(prod, &page.region.currency_code, &canonical) {
+                    Ok(ld) => page.json_ld = Some(ld),
+                    Err(error) => return internal_error(error),
+                }
+            }
+        } else if template == "collection" {
+            let title = page.title.as_deref().unwrap_or(store_name);
+            page.og = Some(seo::OpenGraphMeta::listing(
+                title,
+                page.description.as_deref(),
+                canonical,
+                branding.logo_url.as_deref(),
+            ));
+        } else if template == "page" {
+            let title = page.title.as_deref().unwrap_or(store_name);
+            page.og = Some(seo::OpenGraphMeta::store_page(
+                title,
+                page.description.as_deref(),
+                canonical,
+                branding.logo_url.as_deref(),
+            ));
+        } else {
+            page.og = Some(seo::OpenGraphMeta::home(
+                store_name,
+                page.description.as_deref(),
+                canonical,
+                branding.logo_url.as_deref(),
+            ));
+        }
+    }
+    let mut headers = if page.is_private {
+        cache::private_headers()
+    } else {
+        let tenant_id = match stheno_db::tenant::current() {
+            Ok(id) => id,
+            Err(error) => return internal_error(error),
+        };
+        let mut entities = vec![("region", page.region.id.as_str())];
+        if let Some((kind, id)) = &page.listing_entity {
+            entities.push((kind, id.as_str()));
+        }
+        if let Some(handle) = &page.store_page_handle {
+            entities.push(("page", handle.as_str()));
+        }
+        entities.extend(
+            page.products
+                .iter()
+                .chain(page.product.iter())
+                .map(|product| ("product", product.product.handle.as_str())),
+        );
+        cache::page_headers(
+            &tenant_id,
+            &entities,
+            template != "product" && template != "page",
+        )
     };
-    let mut entities = vec![("region", page.region.id.as_str())];
-    if let Some((kind, id)) = &page.listing_entity {
-        entities.push((kind, id.as_str()));
-    }
-    if let Some(handle) = &page.store_page_handle {
-        entities.push(("page", handle.as_str()));
-    }
-    entities.extend(
-        page.products
-            .iter()
-            .chain(page.product.iter())
-            .map(|product| ("product", product.product.handle.as_str())),
-    );
-    let mut headers = cache::page_headers(
-        &tenant_id,
-        &entities,
-        template != "product" && template != "page",
-    );
     headers.insert(HeaderName::from_static("content-security-policy"), csp);
     match render_template(
         environment,
@@ -503,6 +688,10 @@ fn render_template(
                 routes => context! {
                     home => format!("/{country}"),
                     listing => format!("/{country}/store"),
+                    cart => format!("/{country}/cart"),
+                    cart_add => format!("/{country}/cart/add"),
+                    cart_update => format!("/{country}/cart/update"),
+                    cart_remove => format!("/{country}/cart/remove"),
                     product => product_url,
                     page => page_url,
                 },
@@ -510,11 +699,14 @@ fn render_template(
                     title => page.title.as_deref().unwrap_or(&store_name),
                     description => page.description,
                     body => page.body.map(Value::from_safe_string),
-                    canonical => path,
+                    canonical => page.canonical_url.as_deref().unwrap_or(path),
+                    og => Serde(page.og),
+                    json_ld => page.json_ld.map(Value::from_safe_string),
                 },
                 settings => Serde(settings),
                 sections => Serde(sections),
                 theme_styles => Value::from_safe_string(css),
+                cart => Serde(page.cart),
                 product => Serde(page.product),
                 collection => context! { products => Serde(page.products), pagination => Serde(page.pagination) },
             })
@@ -554,9 +746,14 @@ pub async fn preview_theme(
             body: None,
             products: Vec::new(),
             product: None,
+            cart: JsonValue::Null,
             pagination: JsonValue::Null,
             listing_entity: None,
             store_page_handle: None,
+            canonical_url: None,
+            og: None,
+            json_ld: None,
+            is_private: false,
         }
     };
     let path = format!("/{}", page.region.country_code);
@@ -697,9 +894,14 @@ async fn render_not_found(
         body: None,
         products: Vec::new(),
         product: None,
+        cart: JsonValue::Null,
         pagination: JsonValue::Null,
         listing_entity: None,
         store_page_handle: None,
+        canonical_url: None,
+        og: None,
+        json_ld: None,
+        is_private: true,
     };
     match render_template(
         environment,
