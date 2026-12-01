@@ -12,4 +12,14 @@
       {% include "partials/price.html.j2" %}
     </div>
   </a>
+  {% if product.variants %}
+    {% set default_variant = product.variants[0] %}
+    {% if default_variant.calculated_price and (not default_variant.manage_inventory or default_variant.allow_backorder or default_variant.inventory_quantity > 0) %}
+    <form class="product-card__actions" method="post" action="{{ routes.cart_add | default(routes.home ~ '/cart/add') }}" data-cart-form>
+      <input type="hidden" name="variant_id" value="{{ default_variant.id }}">
+      <input type="hidden" name="quantity" value="1">
+      <button class="button" type="submit">Add to cart</button>
+    </form>
+    {% endif %}
+  {% endif %}
 </article>

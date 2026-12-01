@@ -1,4 +1,65 @@
 {% extends "layout.html.j2" %}
 {% block content %}
-{% include "partials/phase-placeholder.html.j2" %}
+<main class="page-shell" data-cart-page>
+  <header class="section-heading">
+    <div>
+      <p class="eyebrow">{{ store.name }}</p>
+      <h1>Cart</h1>
+    </div>
+    <p class="eyebrow">Items: <span data-cart-count>{{ cart.items | length if cart and cart.items else 0 }}</span></p>
+  </header>
+  <p class="cart-feedback" data-cart-feedback role="status" aria-live="polite"></p>
+  {% if cart and cart.items %}
+  <div class="cart-layout">
+    <ul class="cart-lines" data-cart-lines>
+      {% for item in cart.items %}
+      {% include "partials/cart-line.html.j2" %}
+      {% endfor %}
+    </ul>
+    <aside class="cart-summary" aria-label="Order summary">
+      <h2>Order summary</h2>
+      <dl class="cart-totals">
+        <div>
+          <dt>Subtotal</dt>
+          <dd data-cart-subtotal>{{ cart.subtotal | money(cart.currency_code) }}</dd>
+        </div>
+        {% if cart.discount_total and cart.discount_total != "0" and cart.discount_total != 0 %}
+        <div>
+          <dt>Discount</dt>
+          <dd data-cart-discount>-{{ cart.discount_total | money(cart.currency_code) }}</dd>
+        </div>
+        {% endif %}
+        {% if cart.shipping_total and cart.shipping_total != "0" and cart.shipping_total != 0 %}
+        <div>
+          <dt>Shipping</dt>
+          <dd data-cart-shipping>{{ cart.shipping_total | money(cart.currency_code) }}</dd>
+        </div>
+        {% endif %}
+        {% if cart.tax_total and cart.tax_total != "0" and cart.tax_total != 0 %}
+        <div>
+          <dt>Tax</dt>
+          <dd data-cart-tax>{{ cart.tax_total | money(cart.currency_code) }}</dd>
+        </div>
+        {% endif %}
+        <div class="cart-totals__total">
+          <dt>Total</dt>
+          <dd data-cart-total>{{ cart.total | money(cart.currency_code) }}</dd>
+        </div>
+      </dl>
+      <div class="cart-actions">
+        {% if routes.checkout %}
+        <a class="button" href="{{ routes.checkout }}">Checkout</a>
+        {% endif %}
+        <a href="{{ routes.listing }}">Continue shopping</a>
+      </div>
+    </aside>
+  </div>
+  {% else %}
+  <section class="cart-empty">
+    <p>Your cart is empty.</p>
+    <a class="button" href="{{ routes.listing }}">Continue shopping</a>
+  </section>
+  {% endif %}
+</main>
+<script src="{{ "islands/cart.js" | asset_url }}" defer></script>
 {% endblock %}
