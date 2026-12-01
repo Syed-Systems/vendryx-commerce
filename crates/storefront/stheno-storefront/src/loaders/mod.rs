@@ -72,15 +72,8 @@ pub(crate) async fn resolve_region(
     country_code: &str,
 ) -> LoaderResult<RegionData> {
     let normalized_country = country_code.to_ascii_lowercase();
-    let regions = context.region_service.list_regions().await?;
-    let region = regions
-        .iter()
-        .find(|region| {
-            region
-                .countries
-                .iter()
-                .any(|country| country.iso_2.eq_ignore_ascii_case(&normalized_country))
-        })
+    let region = crate::region::resolve_region(&context.region_service, country_code)
+        .await?
         .ok_or_else(|| LoaderError::NotFound {
             entity: "country",
             id: country_code.to_owned(),

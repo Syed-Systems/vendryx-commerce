@@ -4,8 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if page.title %}{{ page.title }} · {% endif %}{{ store.name }}</title>
-  <meta name="description" content="{{ page.description }}">
-  {% if page.canonical %}<link rel="canonical" href="{{ page.canonical }}">{% endif %}
+  {% if page.description is defined and page.description %}<meta name="description" content="{{ page.description }}">{% endif %}
+  {% if page.canonical is defined and page.canonical %}<link rel="canonical" href="{{ page.canonical }}">{% endif %}
+  {% if page.og is defined and page.og is not none %}
+  {% if page.og.kind %}<meta property="og:type" content="{{ page.og.kind }}">{% else %}<meta property="og:type" content="website">{% endif %}
+  {% if page.og.title %}<meta property="og:title" content="{{ page.og.title }}">{% elif page.title %}<meta property="og:title" content="{{ page.title }}">{% elif store.name %}<meta property="og:title" content="{{ store.name }}">{% endif %}
+  {% if page.og.description %}<meta property="og:description" content="{{ page.og.description }}">{% elif page.description is defined and page.description %}<meta property="og:description" content="{{ page.description }}">{% endif %}
+  {% if page.og.url %}<meta property="og:url" content="{{ page.og.url }}">{% elif page.canonical is defined and page.canonical %}<meta property="og:url" content="{{ page.canonical }}">{% endif %}
+  {% if page.og.image %}<meta property="og:image" content="{{ page.og.image }}">{% endif %}
+  {% else %}
+  <meta property="og:type" content="website">
+  {% if page.title is defined and page.title %}<meta property="og:title" content="{{ page.title }}">{% elif store.name %}<meta property="og:title" content="{{ store.name }}">{% endif %}
+  {% if page.description is defined and page.description %}<meta property="og:description" content="{{ page.description }}">{% endif %}
+  {% if page.canonical is defined and page.canonical %}<meta property="og:url" content="{{ page.canonical }}">{% endif %}
+  {% endif %}
+  {% if page.json_ld is defined and page.json_ld is not none %}<script type="application/ld+json">{{ page.json_ld }}</script>{% endif %}
   <link rel="stylesheet" href="{{ "theme.css" | asset_url }}">
   <style>{{ theme_styles }}</style>
 </head>
@@ -18,11 +31,13 @@
     <nav class="site-nav" aria-label="Main navigation">
       <a href="{{ routes.home }}">Home</a>
       <a href="{{ routes.listing }}">Shop</a>
+      <a href="{{ routes.cart | default(routes.home ~ '/cart') }}">Cart (<span data-cart-count>0</span>)</a>
     </nav>
   </header>
   {% block content %}{% endblock %}
   <footer class="site-footer">
     {% include "core/attribution.html.j2" %}
   </footer>
+  <script src="{{ "islands/cart.js" | asset_url }}" defer></script>
 </body>
 </html>

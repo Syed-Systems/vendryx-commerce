@@ -143,6 +143,7 @@ async fn preview_appearance(
         &StorefrontContext {
             store_service: ctx.store,
             loaders: ctx.loaders,
+            store_api: None,
         },
         ctx.registry,
         &theme_id,

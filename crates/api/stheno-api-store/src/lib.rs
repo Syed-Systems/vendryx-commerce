@@ -22,6 +22,7 @@ pub mod returns;
 pub mod shipping_options;
 pub mod social;
 pub mod social_webhook;
+pub mod store_pages;
 pub mod variants;
 
 use axum::routing::{get, post};
@@ -46,6 +47,7 @@ pub use orders::StoreOrderContext;
 pub use payment_collections::StorePaymentContext;
 use returns::StoreReturnContext;
 use shipping_options::StoreShippingOptionContext;
+pub use store_pages::store_page_routes;
 
 #[derive(Clone)]
 pub struct StoreApiContext {
@@ -381,6 +383,7 @@ pub fn store_routes(ctx: StoreApiContext) -> Router {
         // same way admin reporting does. Merging it here would make it ungateable.
         .merge(store_locale_routes(ctx.translation_service))
         .merge(store_branding_routes(ctx.store_service.clone()))
+        .merge(store_page_routes(ctx.store_service.clone()))
 }
 
 /// Mounts Store API routes for Phase P3 (catalog, regions, currencies).

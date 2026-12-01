@@ -168,10 +168,41 @@ impl ThemeSettingEntity {
     }
 }
 
+/// Tenant-scoped merchant content page (about, policies).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub(crate) struct StorePage {
+    pub id: Id<StorePage>,
+    pub handle: String,
+    pub title: String,
+    pub body: String,
+    pub published: bool,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub deleted_at: Option<DateTime<Utc>>,
+}
+
+impl CrudEntity for StorePage {
+    const TABLE: &'static str = "store.store_page";
+    const ENTITY: &'static str = "store_page";
+
+    fn id(&self) -> String {
+        self.id.to_string()
+    }
+
+    fn is_deleted(&self) -> bool {
+        self.deleted_at.is_some()
+    }
+
+    fn set_deleted(&mut self, deleted: bool) {
+        self.deleted_at = if deleted { Some(Utc::now()) } else { None };
+    }
+}
+
 // Medusa id prefixes for this module's entities (ADR-010).
 stheno_types::prefixed_id! {
     Store => "store",
     StoreCurrency => "stocur",
     StoreLocale => "stoloc",
     TenantBranding => "stobrd",
+    StorePage => "spage",
 }

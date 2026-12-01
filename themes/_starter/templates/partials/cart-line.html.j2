@@ -1,0 +1,37 @@
+<li class="cart-line" data-cart-line="{{ item.id }}">
+  <div class="cart-line__media">
+    {% if item.thumbnail %}
+    <img src="{{ item.thumbnail | image_url(160) }}" alt="{{ item.title }}">
+    {% else %}
+    <div class="product-media-placeholder" aria-hidden="true"></div>
+    {% endif %}
+  </div>
+  <div class="cart-line__details">
+    <h2>
+      {% if item.product_handle %}
+      <a href="{{ routes.product(item.product_handle) }}">{{ item.title }}</a>
+      {% else %}
+      {{ item.title }}
+      {% endif %}
+    </h2>
+    {% if item.variant_title %}
+    <p class="cart-line__variant">{{ item.variant_title }}</p>
+    {% endif %}
+    <p class="cart-line__unit-price">{{ item.unit_price | money(cart.currency_code) }}</p>
+  </div>
+  <div class="cart-line__controls">
+    <form class="cart-line__update" method="post" action="{{ routes.cart_update | default(routes.home ~ '/cart/update') }}" data-cart-form>
+      <input type="hidden" name="line_id" value="{{ item.id }}">
+      <label for="qty-{{ item.id }}">Quantity</label>
+      <input id="qty-{{ item.id }}" type="number" name="quantity" value="{{ item.quantity }}" min="0" inputmode="numeric">
+      <button type="submit">Update</button>
+    </form>
+    <form class="cart-line__remove" method="post" action="{{ routes.cart_remove | default(routes.home ~ '/cart/remove') }}" data-cart-form>
+      <input type="hidden" name="line_id" value="{{ item.id }}">
+      <button type="submit">Remove</button>
+    </form>
+  </div>
+  <div class="cart-line__total" data-cart-line-total>
+    {{ item.total | money(cart.currency_code) }}
+  </div>
+</li>

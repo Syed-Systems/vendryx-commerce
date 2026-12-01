@@ -38,6 +38,7 @@ const MERCHANT_SETTINGS_ROUTES = new Set([
   "profile",
   "branding",
   "appearance",
+  "store-pages",
   "store",
   "users",
   "billing",
@@ -1285,6 +1286,14 @@ export function getRouteMap({
               lazy: () => import("../../routes/branding"),
               handle: {
                 breadcrumb: () => "Branding & Appearance",
+              },
+            },
+            {
+              path: "store-pages",
+              errorElement: <ErrorBoundary />,
+              lazy: () => import("../../routes/settings/store-pages"),
+              handle: {
+                breadcrumb: () => t("storePages.domain"),
               },
             },
             {

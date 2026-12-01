@@ -1137,6 +1137,8 @@ pub async fn reconcile_quota_usage(
 pub struct AppServer {
     pub context: AppContext,
     pub router: Router,
+    #[cfg(feature = "testing")]
+    pub store_api: stheno_storefront::StoreApi,
     pub entitlements: Arc<Entitlements>,
     pub pool: stheno_db::DbPool,
     pub payment_service: Arc<PaymentService>,
@@ -1387,6 +1389,10 @@ impl AppServer {
                     region_service: region_service.clone(),
                 },
             ))
+            .merge(stheno_api_admin::admin_store_page_routes(
+                store_service.clone(),
+                pool.clone(),
+            ))
             .merge(admin_home_routes(
                 order_service.clone(),
                 inventory_service.clone(),
@@ -1454,57 +1460,8 @@ impl AppServer {
             require_admin,
         ));
 
-        let tenant_routes = Router::new()
-            .route("/health", get({
-                let pool = pool.clone();
-                move || {
-                    let pool = pool.clone();
-                    async move {
-                        // Pool saturation is reported, not asserted: a deployment
-                        // running out of connections must be visible here before
-                        // it starts timing out (P11-03).
-                        let h = crate::db::PoolHealth::of(&pool);
-                        let database = json!({
-                            "pool_size": h.size,
-                            "pool_max_size": h.max_size,
-                            "pool_available": h.available,
-                            "pool_saturation": h.saturation(),
-                        });
-                        Json(json!({
-                            "status": "healthy",
-                            "engine": "Stheno Commerce Engine",
-                            "version": "0.1.0",
-                            "architecture": "Modular Monolith (Rust / Axum)",
-                            "compatibility": "Commerce REST v2",
-                            "database": database
-                        }))
-                    }
-                }
-            }))
-            .route("/", get(|| async {
-                Json(json!({
-                    "service": "Stheno Commerce API Server",
-                    "store_endpoints": "/store/products, /store/regions, /store/carts, /store/orders",
-                    "admin_endpoints": "/admin/products, /admin/orders, /admin/customers, /admin/users",
-                    "auth_endpoints": "/auth/token, /auth/refresh",
-                    "docs": "https://docs.stheno.store"
-                }))
-            }))
-            .merge(
-                if std::env::var("STHENO_ENGINE_STOREFRONT").as_deref() == Ok("1") {
-                    stheno_storefront::storefront_router_with_registry(stheno_storefront::StorefrontContext {
-                        store_service: store_service.clone(),
-                        loaders: stheno_storefront::loaders::LoaderContext {
-                            product_service: product_service.clone(),
-                            pricing_service: pricing_service.clone(),
-                            inventory_service: inventory_service.clone(),
-                            region_service: region_service.clone(),
-                        },
-                    }, theme_registry.clone())
-                } else {
-                    Router::new()
-                },
-            )
+        let engine_storefront = std::env::var("STHENO_ENGINE_STOREFRONT").as_deref() == Ok("1");
+        let internal_store_router = Router::new()
             // The one bit the storefront cannot infer. Buyer accounts are a per-tenant
             // archetype, and a single build serves every tenant, so the shape of the
             // account routes cannot be decided at build time (FRONTEND_MATRIX 3) or read
@@ -1580,7 +1537,6 @@ impl AppServer {
                     ),
                 )],
             ))
-            .merge(admin_routes)
             .merge(gate_buyer_auth(auth_routes(AuthApiContext {
                 auth_flows,
                 // One limiter for the process, shared by every auth route. Without it the
@@ -1589,7 +1545,63 @@ impl AppServer {
                     stheno_api_auth::LOGIN_MAX_ATTEMPTS,
                     stheno_api_auth::LOGIN_WINDOW_SECS,
                 )),
-            })))
+            })));
+        let store_api = stheno_storefront::StoreApi::new(internal_store_router.clone());
+
+        let tenant_routes = Router::new()
+            .route("/health", get({
+                let pool = pool.clone();
+                move || {
+                    let pool = pool.clone();
+                    async move {
+                        // Pool saturation is reported, not asserted: a deployment
+                        // running out of connections must be visible here before
+                        // it starts timing out (P11-03).
+                        let h = crate::db::PoolHealth::of(&pool);
+                        let database = json!({
+                            "pool_size": h.size,
+                            "pool_max_size": h.max_size,
+                            "pool_available": h.available,
+                            "pool_saturation": h.saturation(),
+                        });
+                        Json(json!({
+                            "status": "healthy",
+                            "engine": "Stheno Commerce Engine",
+                            "version": "0.1.0",
+                            "architecture": "Modular Monolith (Rust / Axum)",
+                            "compatibility": "Commerce REST v2",
+                            "database": database
+                        }))
+                    }
+                }
+            }))
+            .merge(if engine_storefront {
+                stheno_storefront::storefront_router_with_registry(
+                    stheno_storefront::StorefrontContext {
+                        store_service: store_service.clone(),
+                        loaders: stheno_storefront::loaders::LoaderContext {
+                            product_service: product_service.clone(),
+                            pricing_service: pricing_service.clone(),
+                            inventory_service: inventory_service.clone(),
+                            region_service: region_service.clone(),
+                        },
+                        store_api: Some(store_api.clone()),
+                    },
+                    theme_registry.clone(),
+                )
+            } else {
+                Router::new().route("/", get(|| async {
+                    Json(json!({
+                        "service": "Stheno Commerce API Server",
+                        "store_endpoints": "/store/products, /store/regions, /store/carts, /store/orders",
+                        "admin_endpoints": "/admin/products, /admin/orders, /admin/customers, /admin/users",
+                        "auth_endpoints": "/auth/token, /auth/refresh",
+                        "docs": "https://docs.stheno.store"
+                    }))
+                }))
+            })
+            .merge(internal_store_router)
+            .merge(admin_routes)
             // Inbound gateway callbacks belong inside the tenant scope, not beside it.
             // Mounted outside, `/hooks/payment/{provider}` answered every callback with
             // `tenant_not_established`: the handler resolves the tenant's credentials to
@@ -1623,6 +1635,7 @@ impl AppServer {
                     // with no domain registry, which is the deployment shape ADR-009
                     // described and which remains supported.
                     fallback_tenant: std::env::var("STHENO_TENANT").ok(),
+                    engine_storefront,
                 },
                 crate::tenant_layer::resolve_tenant,
             ));
@@ -1662,6 +1675,8 @@ impl AppServer {
         Self {
             context,
             router,
+            #[cfg(feature = "testing")]
+            store_api,
             entitlements,
             pool,
             payment_service,
@@ -1736,6 +1751,7 @@ pub struct TestApp {
     pub database_name: String,
     pub database_url: String,
     pub app: Router,
+    pub store_api: stheno_storefront::StoreApi,
     db: stheno_db::testing::TestDb,
 }
 
@@ -1764,6 +1780,7 @@ impl TestApp {
             database_name: db.name.clone(),
             database_url: db.url.clone(),
             app: server.router,
+            store_api: server.store_api,
             db,
         }
     }

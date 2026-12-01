@@ -35,7 +35,7 @@ wheat white whitesmoke yellow yellowgreen
 RULES = [
     (r"#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\s*\(", "literal color"),
     (r"\|\s*safe\b", "unsafe template filter"),
-    (r"\b(?:fetch|XMLHttpRequest)\s*\((?!\s*['\"]/store/)", "request must target /store/"),
+    (r"\b(?:fetch|XMLHttpRequest)\s*\((?!\s*(?:['\"](?:/store/|/_sf/)|form\.action\b))", "request must target /store/, /_sf/, or form.action"),
     (r"\b(?:src|href)\s*=\s*['\"]?\s*(?:https?:)?//", "external src or href"),
     (r"\binnerHTML\b", "innerHTML is prohibited"),
 ]

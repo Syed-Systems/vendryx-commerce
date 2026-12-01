@@ -25,6 +25,7 @@ pub mod reconciliation;
 pub mod reports;
 pub mod settings;
 pub mod store;
+pub mod store_pages;
 pub mod uploads;
 pub mod users;
 pub mod views;
@@ -32,6 +33,7 @@ pub mod views;
 pub use couriers::admin_courier_routes;
 pub use onboarding::admin_onboarding_routes;
 pub use reconciliation::admin_reconciliation_routes;
+pub use store_pages::admin_store_page_routes;
 
 use axum::routing::{get, post};
 use axum::Router;

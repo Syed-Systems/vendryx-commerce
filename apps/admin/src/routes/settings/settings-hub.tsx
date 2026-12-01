@@ -64,6 +64,14 @@ const SETTINGS_CATEGORIES: SettingCategory[] = [
         synonyms: ["branding", "theme", "colors", "font", "logo", "favicon", "appearance"],
       },
       {
+        id: "store-pages",
+        title: "Store Pages",
+        description: "Create and publish storefront content pages such as About, FAQ, and store policies.",
+        to: "/settings/store-pages",
+        icon: <DocumentText />,
+        synonyms: ["pages", "store pages", "about", "faq", "policy", "policies", "terms", "privacy", "content"],
+      },
+      {
         id: "store",
         title: "Store Details & Policies",
         description: "Store name, currency, language, and customer legal policies.",
