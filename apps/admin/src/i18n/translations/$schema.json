@@ -13284,6 +13284,238 @@
       "required": ["domain", "title", "subtitle", "fields"],
       "additionalProperties": false
     },
+    "storePages": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "fields": {
+          "type": "object",
+          "properties": {
+            "handle": {
+              "type": "string"
+            },
+            "handleHint": {
+              "type": "string"
+            },
+            "handlePlaceholder": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "titlePlaceholder": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            },
+            "bodyPlaceholder": {
+              "type": "string"
+            },
+            "published": {
+              "type": "string"
+            },
+            "publishedHint": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "handle",
+            "handleHint",
+            "handlePlaceholder",
+            "title",
+            "titlePlaceholder",
+            "body",
+            "bodyPlaceholder",
+            "published",
+            "publishedHint"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "type": "object",
+          "properties": {
+            "published": {
+              "type": "string"
+            },
+            "draft": {
+              "type": "string"
+            }
+          },
+          "required": ["published", "draft"],
+          "additionalProperties": false
+        },
+        "list": {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "type": "string"
+            },
+            "count_one": {
+              "type": "string"
+            },
+            "count_other": {
+              "type": "string"
+            }
+          },
+          "required": ["heading", "count_one", "count_other"],
+          "additionalProperties": false
+        },
+        "create": {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "submit": {
+              "type": "string"
+            },
+            "successToast": {
+              "type": "string"
+            }
+          },
+          "required": ["heading", "description", "submit", "successToast"],
+          "additionalProperties": false
+        },
+        "edit": {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "submit": {
+              "type": "string"
+            },
+            "successToast": {
+              "type": "string"
+            }
+          },
+          "required": ["heading", "description", "submit", "successToast"],
+          "additionalProperties": false
+        },
+        "delete": {
+          "type": "object",
+          "properties": {
+            "confirm": {
+              "type": "string"
+            },
+            "confirmAction": {
+              "type": "string"
+            },
+            "successToast": {
+              "type": "string"
+            }
+          },
+          "required": ["confirm", "confirmAction", "successToast"],
+          "additionalProperties": false
+        },
+        "publish": {
+          "type": "object",
+          "properties": {
+            "publishedToast": {
+              "type": "string"
+            },
+            "unpublishedToast": {
+              "type": "string"
+            }
+          },
+          "required": ["publishedToast", "unpublishedToast"],
+          "additionalProperties": false
+        },
+        "actions": {
+          "type": "object",
+          "properties": {
+            "newPage": {
+              "type": "string"
+            },
+            "publish": {
+              "type": "string"
+            },
+            "unpublish": {
+              "type": "string"
+            },
+            "retry": {
+              "type": "string"
+            }
+          },
+          "required": ["newPage", "publish", "unpublish", "retry"],
+          "additionalProperties": false
+        },
+        "empty": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "required": ["title", "description"],
+          "additionalProperties": false
+        },
+        "states": {
+          "type": "object",
+          "properties": {
+            "loading": {
+              "type": "string"
+            }
+          },
+          "required": ["loading"],
+          "additionalProperties": false
+        },
+        "errors": {
+          "type": "object",
+          "properties": {
+            "loadFailed": {
+              "type": "string"
+            },
+            "saveFailed": {
+              "type": "string"
+            },
+            "deleteFailed": {
+              "type": "string"
+            },
+            "publishFailed": {
+              "type": "string"
+            }
+          },
+          "required": ["loadFailed", "saveFailed", "deleteFailed", "publishFailed"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "domain",
+        "title",
+        "subtitle",
+        "fields",
+        "status",
+        "list",
+        "create",
+        "edit",
+        "delete",
+        "publish",
+        "actions",
+        "empty",
+        "states",
+        "errors"
+      ],
+      "additionalProperties": false
+    },
     "notifications": {
       "type": "object",
       "properties": {
@@ -14580,6 +14812,7 @@
     "productTypes",
     "productTags",
     "propertyLabels",
+    "storePages",
     "notifications",
     "errors",
     "statuses",

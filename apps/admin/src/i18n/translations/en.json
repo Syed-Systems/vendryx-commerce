@@ -3469,6 +3469,71 @@
       "hasOverrides": "Has Overrides"
     }
   },
+  "storePages": {
+    "domain": "Store Pages",
+    "title": "Store Pages",
+    "subtitle": "Create and publish storefront content pages such as About, FAQ, and store policies.",
+    "fields": {
+      "handle": "Handle",
+      "handleHint": "URL slug using lowercase letters, numbers, and hyphens (e.g. about-us).",
+      "handlePlaceholder": "about-us",
+      "title": "Title",
+      "titlePlaceholder": "About Us",
+      "body": "Body",
+      "bodyPlaceholder": "Write your page content...",
+      "published": "Published",
+      "publishedHint": "Published pages are visible on your live storefront."
+    },
+    "status": {
+      "published": "Published",
+      "draft": "Draft"
+    },
+    "list": {
+      "heading": "Pages",
+      "count_one": "{{count}} page",
+      "count_other": "{{count}} pages"
+    },
+    "create": {
+      "heading": "Create page",
+      "description": "Add a new content page to your storefront.",
+      "submit": "Create page",
+      "successToast": "Store page created"
+    },
+    "edit": {
+      "heading": "Edit page: {{title}}",
+      "description": "Update the page URL handle, title, content, or publish status.",
+      "submit": "Save changes",
+      "successToast": "Store page updated"
+    },
+    "delete": {
+      "confirm": "Delete \"{{title}}\"?",
+      "confirmAction": "Confirm delete",
+      "successToast": "Store page deleted"
+    },
+    "publish": {
+      "publishedToast": "Store page published",
+      "unpublishedToast": "Store page unpublished"
+    },
+    "actions": {
+      "newPage": "New page",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "retry": "Retry loading"
+    },
+    "empty": {
+      "title": "No store pages yet",
+      "description": "Create your first page to share your brand story, FAQs, or store policies."
+    },
+    "states": {
+      "loading": "Loading store pages..."
+    },
+    "errors": {
+      "loadFailed": "Could not load store pages. Try again when the service is available.",
+      "saveFailed": "Could not save store page. Check your input and try again.",
+      "deleteFailed": "Could not delete store page. Please try again.",
+      "publishFailed": "Could not update publish status. Please try again."
+    }
+  },
   "notifications": {
     "domain": "Notifications",
     "emptyState": {
